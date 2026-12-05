@@ -8,6 +8,8 @@
 
 **Después del piloto.** Evaluar si las constancias pueden vincularse a los perfiles existentes, sin duplicar el directorio ni copiar datos de contacto. Todavía no hay integración.
 
+**Primer caso en terreno · 11 de diciembre.** Para el [AI Day Barrio Yungay](https://luma.com/jc4lpi6q), la colaboración en preparación contempla inscripción en Luma, acreditación presencial y una constancia emitida por CulturaGO en Stellar. Aún no hay integración ni emisión comprobada para el evento. No es parte de los compromisos del SOW.
+
 ### Avance y decisiones
 
 - **Hecho:** maqueta y [bitácora de decisiones con diagramas](./DECISIONES.md). Kreative sigue siendo la evidencia existente, no parte de la integración del piloto.
@@ -38,6 +40,8 @@
 **Today.** [Kreative](https://kreative.alphadocere.cl/) already shows Alpha Docere's [profiles](https://kreative.alphadocere.cl/#perfiles) and [projects](https://kreative.alphadocere.cl/#proyectos). Its site loads profiles from an existing JSON source. The [Alpha Legacy landing page](https://alpha-legacy.vercel.app/) is a mockup: it does not issue records or collect email addresses.
 
 **After the pilot.** Explore linking records to existing profiles without duplicating the directory or copying contact details. There is no integration yet.
+
+**First field case · December 11.** For [AI Day Barrio Yungay](https://luma.com/jc4lpi6q), the collaboration in preparation covers Luma registration, on-site check-in and planned issuance by CulturaGO on Stellar. No integration or event issuance has been verified yet. This is separate from the SOW deliverables.
 
 ### Progress and decisions
 
