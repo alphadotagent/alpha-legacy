@@ -52,7 +52,15 @@ flowchart TD
 | AL-006 · 2026-12-05 | Hecho · documentación | Esta bitácora y el resumen en README separan el avance comprobable del plan. No cambian el producto, Vercel ni el SOW. | Comparar ambos archivos en GitHub. |
 | AL-007 · 2026-12-05 | Base SOW · fuera del piloto | Dejar roles, aportes, validación retrospectiva, API pública, MCP, NFC e integraciones para otra fase. El piloto no necesita evento en vivo, patrocinio, Mainnet ni fondos reales. | Ninguna función de esa lista es requisito del día 30. |
 
+| AL-008 · 2026-12-05 | Colaboración en preparación · fuera del SOW | Usar AI Day Barrio Yungay como primer caso en terreno: inscripción en Luma, asistencia acreditada por el equipo y emisión prevista por CulturaGO en Stellar. No confundir inscripción con asistencia ni la colaboración con el piloto propio. | Confirmar con CulturaGO qué dato mínimo se necesita, red usada, muestra de una constancia y cómo se consulta. No transferir listados ni claves; cualquier dato personal queda fuera de cadena. |
+
 **Siguiente paso:** cuando se confirme el inicio, especificar el formato mínimo del registro sintético y cómo consultarlo; no fijar datos o validadores reales. El resultado de esa decisión debe quedar en la bitácora con su prueba antes de marcar el primer hito como hecho.
+
+### Caso en terreno: AI Day Barrio Yungay
+
+El [evento](https://luma.com/jc4lpi6q) usa Luma como puerta de entrada. Su exportación puede incluir estado de check-in, datos de contacto y respuestas del formulario: no es el archivo que se debe publicar ni subir a Stellar. Prueba primero con información ficticia; para producción, confirmar propósito, autorización y campos mínimos. [Guía de exportación de Luma](https://help.luma.com/p/download-guest-csv).
+
+CulturaGO mostró un prototipo de ticketing cultural que valida el QR fuera de cadena y deja una prueba en Stellar Testnet. La modalidad para el AI Day, el mapeo entre Luma y la acreditación, y la entrega de la constancia todavía deben comprobarse. [Prototipo descrito por su creador](https://es.linkedin.com/posts/marcosvinicioreyes_stellar-buildernight-culturago-activity-7496351601645998080-nDSj).
 
 ## Cómo actualizar esta bitácora
 
