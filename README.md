@@ -4,7 +4,9 @@
 
 ## Español
 
-**Hoy.** [Kreative](https://kreative.alphadocere.cl/) es el sitio donde Alpha Docere ya reúne proyectos y perfiles de personas. La [landing de Alpha Legacy](https://alpha-legacy.vercel.app/) es una maqueta del hito 0: no emite constancias ni recoge correos. A futuro queremos que esos proyectos y perfiles puedan mostrar constancias verificables. **La integración con Kreative todavía no existe y no es parte del piloto.**
+**Hoy.** [Kreative](https://kreative.alphadocere.cl/) ya muestra los [perfiles](https://kreative.alphadocere.cl/#perfiles) y [proyectos](https://kreative.alphadocere.cl/#proyectos) de Alpha Docere. Su sitio carga los perfiles desde una fuente JSON existente. La [landing de Alpha Legacy](https://alpha-legacy.vercel.app/) es una maqueta: no emite constancias ni recoge correos.
+
+**Después del piloto.** Evaluar si las constancias pueden vincularse a los perfiles existentes, sin duplicar el directorio ni copiar datos de contacto. Todavía no hay integración.
 
 ### SOW · Piloto de 30 días propuesto a Stellar Instawards
 
@@ -27,7 +29,9 @@
 
 ## English
 
-**Today.** [Kreative](https://kreative.alphadocere.cl/) is where Alpha Docere already brings together projects and people's profiles. The [Alpha Legacy landing page](https://alpha-legacy.vercel.app/) is a milestone-zero mockup: it does not issue records or collect email addresses. In the future, we want those projects and profiles to be able to display verifiable participation records. **Kreative is not integrated yet, and that integration is not part of this pilot.**
+**Today.** [Kreative](https://kreative.alphadocere.cl/) already shows Alpha Docere's [profiles](https://kreative.alphadocere.cl/#perfiles) and [projects](https://kreative.alphadocere.cl/#proyectos). Its site loads profiles from an existing JSON source. The [Alpha Legacy landing page](https://alpha-legacy.vercel.app/) is a mockup: it does not issue records or collect email addresses.
+
+**After the pilot.** Explore linking records to existing profiles without duplicating the directory or copying contact details. There is no integration yet.
 
 ### SOW · Proposed 30-day Stellar Instawards pilot
 
