@@ -51,8 +51,8 @@ flowchart TD
 | AL-005 · 2026-12-05 | Base SOW | Kuyfi puede apoyar la revisión si está disponible. No es auditoría ni requisito de aceptación. | Dejar por escrito si se usó y qué quedó pendiente. |
 | AL-006 · 2026-12-05 | Hecho · documentación | Esta bitácora y el resumen en README separan el avance comprobable del plan. No cambian el producto, Vercel ni el SOW. | Comparar ambos archivos en GitHub. |
 | AL-007 · 2026-12-05 | Base SOW · fuera del piloto | Dejar roles, aportes, validación retrospectiva, API pública, MCP, NFC e integraciones para otra fase. El piloto no necesita evento en vivo, patrocinio, Mainnet ni fondos reales. | Ninguna función de esa lista es requisito del día 30. |
-
 | AL-008 · 2026-12-05 | Colaboración en preparación · fuera del SOW | Usar AI Day Barrio Yungay como primer caso en terreno: inscripción en Luma, asistencia acreditada por el equipo y emisión prevista por CulturaGO en Stellar. No confundir inscripción con asistencia ni la colaboración con el piloto propio. | Confirmar con CulturaGO qué dato mínimo se necesita, red usada, muestra de una constancia y cómo se consulta. No transferir listados ni claves; cualquier dato personal queda fuera de cadena. |
+| AL-009 · 2026-12-05 | Propuesta de colaboración · fuera del SOW | Usar CulturaGO como referencia para verificar el contexto de un evento cultural y Alpha Legacy como CV vivo de aportes validados. Asistir, actuar y contribuir son hechos distintos y pueden convivir sin duplicar la misma afirmación. | Hacer una prueba ficticia: una asistencia y dos aportes firmados por quien pueda validarlos, con prueba de referencia y sin importar listados. |
 
 **Siguiente paso:** cuando se confirme el inicio, especificar el formato mínimo del registro sintético y cómo consultarlo; no fijar datos o validadores reales. El resultado de esa decisión debe quedar en la bitácora con su prueba antes de marcar el primer hito como hecho.
 
@@ -61,6 +61,32 @@ flowchart TD
 El [evento](https://luma.com/jc4lpi6q) usa Luma como puerta de entrada. Su exportación puede incluir estado de check-in, datos de contacto y respuestas del formulario: no es el archivo que se debe publicar ni subir a Stellar. Prueba primero con información ficticia; para producción, confirmar propósito, autorización y campos mínimos. [Guía de exportación de Luma](https://help.luma.com/p/download-guest-csv).
 
 CulturaGO mostró un prototipo de ticketing cultural que valida el QR fuera de cadena y deja una prueba en Stellar Testnet. La guía muestra transacciones en Testnet con Stellar Classic, no un contrato Soroban. El prototipo guarda el estado del ticket en memoria y no demuestra operación simultánea en varias puertas. Para el evento, usar un solo registro de asistencia como fuente y probar con datos ficticios el mapeo, los duplicados y cómo se obtiene la constancia. La modalidad para el AI Day todavía debe comprobarse. [Prototipo descrito por su creador](https://viniciorm.github.io/culturago-tickets-stellar-guide/).
+
+### CulturaGO × Alpha Legacy: del evento al CV vivo
+
+**Qué aporta cada uno.** [CulturaGO](https://es.linkedin.com/posts/marcosvinicioreyes_stellar-buildernight-culturago-activity-7496351601645998080-nDSj) trabaja en el ecosistema cultural y mostró un recorrido de ticket, check-in y prueba de asistencia. Alpha Legacy se enfoca en **qué hizo una persona, qué evidencia queda y quién puede confirmarlo**. No es una separación rígida por tipo de persona: una artista también puede enseñar, producir o aprender y registrar ese aporte; asistir o actuar no valida automáticamente ese segundo rol.
+
+| Registro | Pregunta que responde | Ejemplo ficticio |
+| --- | --- | --- |
+| Contexto o asistencia | ¿En qué evento y qué asistencia quedó confirmada? | El equipo acredita la asistencia en Luma; si se habilita la colaboración, CulturaGO emite la prueba y conserva su referencia. |
+| Docere · especialista | ¿Qué enseñó, revisó o acompañó la persona? | Diseñó y facilitó una mesa de IA; la coordinación valida la pauta y su ejecución. |
+| Alpha · aprendiz | ¿Qué hizo o aprendió practicando? | Construyó una demo en esa mesa; la persona facilitadora confirma la entrega. |
+
+Docere y Alpha describen **el rol en un aporte**, no un rango o identidad permanente. Una persona puede tener ambos roles en momentos distintos. «Vivirlo» puede quedar como experiencia personal o asistencia, sin presentarlo como aporte validado.
+
+```mermaid
+flowchart LR
+  E["Evento cultural"] --> A["Luma: inscripción y check-in"]
+  A --> C["CulturaGO: prueba de asistencia, si se confirma"]
+  E --> D["Alpha Legacy: ficha de aporte"]
+  V["Organización o responsable del aporte"] -->|valida lo que observó| D
+  C -. "Referencia de contexto opcional" .-> D
+  D --> P["CV vivo: rol, aporte, fecha, evidencia y validador"]
+```
+
+**Qué reutilizar.** Tomar del prototipo el principio de verificar el hecho fuera de cadena y publicar una prueba mínima; no copiar su pasaporte, asumir equivalencia entre Stellar Classic y Soroban, ni convertir su infraestructura en dependencia. Si CulturaGO puede compartir una referencia verificable y el permiso lo permite, vincularla como contexto; la validación del aporte sigue siendo independiente. Sin referencia, la ficha puede identificar el evento sin atribuir asistencia acreditada.
+
+**Prueba propuesta.** Para [AI Day](https://luma.com/jc4lpi6q), ensayar con datos ficticios una asistencia, un aporte Docere y un aporte Alpha. Comprobar que no se genera un aporte a partir del check-in, que repetir el traspaso no duplica la asistencia y que un tercero distingue las afirmaciones y sus emisores. Preguntar a CulturaGO qué acredita exactamente su constancia, en qué red, cómo la abre el asistente y si se puede referenciar sin compartir el CSV, el QR privado ni datos personales. Si el puente no está listo, mantener el check-in nativo de Luma y dejar la emisión para después de confirmar el flujo. **No hay acuerdo técnico ni entrega comprobados; esto no amplía los cuatro hitos del SOW.**
 
 ## Páginas de documentación
 
