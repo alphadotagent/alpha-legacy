@@ -62,6 +62,11 @@ El [evento](https://luma.com/jc4lpi6q) usa Luma como puerta de entrada. Su expor
 
 CulturaGO mostró un prototipo de ticketing cultural que valida el QR fuera de cadena y deja una prueba en Stellar Testnet. La guía muestra transacciones en Testnet con Stellar Classic, no un contrato Soroban. El prototipo guarda el estado del ticket en memoria y no demuestra operación simultánea en varias puertas. Para el evento, usar un solo registro de asistencia como fuente y probar con datos ficticios el mapeo, los duplicados y cómo se obtiene la constancia. La modalidad para el AI Day todavía debe comprobarse. [Prototipo descrito por su creador](https://viniciorm.github.io/culturago-tickets-stellar-guide/).
 
+## Páginas de documentación
+
+- [Storytelling](./storytelling.html) organiza la historia pública y separa evidencia existente, evento programado y visión futura.
+- [Spec para developers](./spec.html) convierte el SOW en un recorrido técnico y criterios de aceptación. Las páginas son documentación, no una implementación del piloto.
+
 ## Cómo actualizar esta bitácora
 
 Cada decisión nueva lleva ID, fecha, estado, motivo y enlace a su evidencia (commit, prueba o demo). Si cambia una decisión, añade la que la sustituye sin borrar el historial. En el [README](./README.md) solo cambia el resumen bilingüe y el siguiente paso comprobable. No publicar aquí el SOW completo ni su desglose interno.

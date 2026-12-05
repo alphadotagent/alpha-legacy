@@ -4,6 +4,8 @@
 
 ## Español
 
+**Páginas:** [Storytelling y línea de tiempo](./storytelling.html) · [Spec para developers](./spec.html). Los enlaces abren el código en GitHub; para ver las páginas, abre los HTML en tu navegador o ejecuta el build configurado en `vercel.json`.
+
 **Hoy.** [Kreative](https://kreative.alphadocere.cl/) ya muestra los [perfiles](https://kreative.alphadocere.cl/#perfiles) y [proyectos](https://kreative.alphadocere.cl/#proyectos) de Alpha Docere. Su sitio carga los perfiles desde una fuente JSON existente. La [landing de Alpha Legacy](https://alpha-legacy.vercel.app/) es una maqueta: no emite constancias ni recoge correos.
 
 **Después del piloto.** Evaluar si las constancias pueden vincularse a los perfiles existentes, sin duplicar el directorio ni copiar datos de contacto. Todavía no hay integración.
@@ -36,6 +38,8 @@
 [Visión del proyecto](./visi%C3%B3n.md)
 
 ## English
+
+**Pages (Spanish):** [Storytelling and timeline](./storytelling.html) · [Developer spec](./spec.html). Open the HTML locally or run the build in `vercel.json` to render the pages.
 
 **Today.** [Kreative](https://kreative.alphadocere.cl/) already shows Alpha Docere's [profiles](https://kreative.alphadocere.cl/#perfiles) and [projects](https://kreative.alphadocere.cl/#proyectos). Its site loads profiles from an existing JSON source. The [Alpha Legacy landing page](https://alpha-legacy.vercel.app/) is a mockup: it does not issue records or collect email addresses.
 
