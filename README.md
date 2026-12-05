@@ -8,6 +8,12 @@
 
 **Después del piloto.** Evaluar si las constancias pueden vincularse a los perfiles existentes, sin duplicar el directorio ni copiar datos de contacto. Todavía no hay integración.
 
+### Avance y decisiones
+
+- **Hecho:** maqueta y [bitácora de decisiones con diagramas](./DECISIONES.md). Kreative sigue siendo la evidencia existente, no parte de la integración del piloto.
+- **Pendiente:** contrato y emisión ficticia en Testnet → página → conexión → pruebas. La propuesta del mes 1 no incluye las funciones del mes 2.
+- **Próxima decisión técnica:** formato mínimo del registro y cómo leerlo sin wallet. La bitácora registrará las decisiones y sus pruebas sin ampliar el SOW.
+
 ### SOW · Piloto de 30 días propuesto a Stellar Instawards
 
 **Equipo:** Mauro Rojas / Alpha Docere, capítulo Chile. **Inicio sugerido en el SOW:** 15 de diciembre de 2026, sujeto a confirmación. El plan de abajo describe entregables propuestos, no trabajo ya realizado ni un premio aprobado.
@@ -32,6 +38,12 @@
 **Today.** [Kreative](https://kreative.alphadocere.cl/) already shows Alpha Docere's [profiles](https://kreative.alphadocere.cl/#perfiles) and [projects](https://kreative.alphadocere.cl/#proyectos). Its site loads profiles from an existing JSON source. The [Alpha Legacy landing page](https://alpha-legacy.vercel.app/) is a mockup: it does not issue records or collect email addresses.
 
 **After the pilot.** Explore linking records to existing profiles without duplicating the directory or copying contact details. There is no integration yet.
+
+### Progress and decisions
+
+- **Complete:** mockup and [decision log with diagrams (Spanish)](./DECISIONES.md). Kreative remains existing evidence, not a pilot integration.
+- **Pending:** Testnet contract and fictional issuance → page → integration → QA. The Month 1 proposal does not include Month 2 features.
+- **Next technical decision:** define the minimal record format and how to read it without a wallet. The decision log tracks choices and evidence without expanding the SOW.
 
 ### SOW · Proposed 30-day Stellar Instawards pilot
 
