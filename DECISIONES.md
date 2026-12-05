@@ -60,7 +60,7 @@ flowchart TD
 
 El [evento](https://luma.com/jc4lpi6q) usa Luma como puerta de entrada. Su exportación puede incluir estado de check-in, datos de contacto y respuestas del formulario: no es el archivo que se debe publicar ni subir a Stellar. Prueba primero con información ficticia; para producción, confirmar propósito, autorización y campos mínimos. [Guía de exportación de Luma](https://help.luma.com/p/download-guest-csv).
 
-CulturaGO mostró un prototipo de ticketing cultural que valida el QR fuera de cadena y deja una prueba en Stellar Testnet. La modalidad para el AI Day, el mapeo entre Luma y la acreditación, y la entrega de la constancia todavía deben comprobarse. [Prototipo descrito por su creador](https://es.linkedin.com/posts/marcosvinicioreyes_stellar-buildernight-culturago-activity-7496351601645998080-nDSj).
+CulturaGO mostró un prototipo de ticketing cultural que valida el QR fuera de cadena y deja una prueba en Stellar Testnet. La guía muestra transacciones en Testnet con Stellar Classic, no un contrato Soroban. El prototipo guarda el estado del ticket en memoria y no demuestra operación simultánea en varias puertas. Para el evento, usar un solo registro de asistencia como fuente y probar con datos ficticios el mapeo, los duplicados y cómo se obtiene la constancia. La modalidad para el AI Day todavía debe comprobarse. [Prototipo descrito por su creador](https://viniciorm.github.io/culturago-tickets-stellar-guide/).
 
 ## Cómo actualizar esta bitácora
 
