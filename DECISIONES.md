@@ -64,7 +64,9 @@ CulturaGO mostró un prototipo de ticketing cultural que valida el QR fuera de c
 
 ### CulturaGO × Alpha Legacy: del evento al CV vivo
 
-**Qué aporta cada uno.** [CulturaGO](https://es.linkedin.com/posts/marcosvinicioreyes_stellar-buildernight-culturago-activity-7496351601645998080-nDSj) trabaja en el ecosistema cultural y mostró un recorrido de ticket, check-in y prueba de asistencia. Alpha Legacy se enfoca en **qué hizo una persona, qué evidencia queda y quién puede confirmarlo**. No es una separación rígida por tipo de persona: una artista también puede enseñar, producir o aprender y registrar ese aporte; asistir o actuar no valida automáticamente ese segundo rol.
+**Qué aporta cada uno.** [CulturaGO](https://es.linkedin.com/posts/marcosvinicioreyes_stellar-buildernight-culturago-activity-7496351601645998080-nDSj) trabaja en el ecosistema cultural. Su prototipo de tickets mostró check-in y prueba de asistencia. Aparte, su [cierre de Instawards](https://github.com/viniciorm/culturago-stellar/blob/main/docs/instawards/airtable-closeout.md) documenta tres credenciales ficticias de participación ancladas con Soroban en Stellar Testnet, con evidencia vinculada y verificación pública sin cuenta. La disponibilidad actual de la demo y una emisión para AI Day no están confirmadas.
+
+**Dónde se distingue Alpha Legacy.** La diferencia propuesta no es usar Stellar, adjuntar evidencia ni verificar sin cuenta: eso ya se superpone. Es **validar retrospectivamente un aporte específico de enseñanza o aprendizaje**, con un artefacto fechado y una persona que pueda corroborar lo que se hizo, y poder mostrarlo en el perfil existente de Kreative. Es una línea futura, no una función implementada ni un entregable nuevo del SOW. No es una separación rígida por tipo de persona: una artista también puede enseñar, producir o aprender y registrar ese aporte; asistir o actuar no valida automáticamente ese segundo rol.
 
 | Registro | Pregunta que responde | Ejemplo ficticio |
 | --- | --- | --- |
@@ -85,6 +87,8 @@ flowchart LR
 ```
 
 **Qué reutilizar.** Tomar del prototipo el principio de verificar el hecho fuera de cadena y publicar una prueba mínima; no copiar su pasaporte, asumir equivalencia entre Stellar Classic y Soroban, ni convertir su infraestructura en dependencia. Si CulturaGO puede compartir una referencia verificable y el permiso lo permite, vincularla como contexto; la validación del aporte sigue siendo independiente. Sin referencia, la ficha puede identificar el evento sin atribuir asistencia acreditada.
+
+**Referencia para el cierre técnico.** La [matriz de CulturaGO](https://github.com/viniciorm/culturago-stellar/blob/main/docs/evidence/v2-d4-credential-matrix.md) sirve de ejemplo para una sola fila del registro ficticio de Alpha Legacy: ID, emisor, contrato, transacción, ledger y resultado público. Es un formato para documentar el QA ya previsto, no un cambio de esquema ni de alcance.
 
 **Prueba propuesta.** Para [AI Day](https://luma.com/jc4lpi6q), ensayar con datos ficticios una asistencia, un aporte Docere y un aporte Alpha. Comprobar que no se genera un aporte a partir del check-in, que repetir el traspaso no duplica la asistencia y que un tercero distingue las afirmaciones y sus emisores. Preguntar a CulturaGO qué acredita exactamente su constancia, en qué red, cómo la abre el asistente y si se puede referenciar sin compartir el CSV, el QR privado ni datos personales. Si el puente no está listo, mantener el check-in nativo de Luma y dejar la emisión para después de confirmar el flujo. **No hay acuerdo técnico ni entrega comprobados; esto no amplía los cuatro hitos del SOW.**
 
