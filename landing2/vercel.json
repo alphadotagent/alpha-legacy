@@ -1,0 +1,12 @@
+{
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "mkdir -p dist && cp index.html registro.html storytelling.html spec.html dist/",
+  "outputDirectory": "dist",
+  "cleanUrls": false,
+  "rewrites": [
+    {"source": "/registro", "destination": "/registro.html"},
+    {"source": "/storytelling", "destination": "/storytelling.html"},
+    {"source": "/spec", "destination": "/spec.html"}
+  ]
+}

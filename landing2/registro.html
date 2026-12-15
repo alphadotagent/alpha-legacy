@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="es-CL" data-standalone>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Registro de constancias | Alpha Legacy</title><style>:root{color-scheme:light;--ink:#132821;--soft:#50645b;--accent:#12634d;--tint:#e4f1e8;--line:#cbd9d0;--bg:#f4f7f2;font:16px/1.55 system-ui,sans-serif}*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--bg)}a{color:var(--accent);text-underline-offset:.2em}a:hover{text-decoration-thickness:.14em}header{border-bottom:1px solid var(--line);background:#fff}.wrap{width:min(1120px,calc(100% - 2rem));margin:auto}.bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.8rem;padding:1rem 0}.brand{font-weight:850;letter-spacing:.02em;text-decoration:none;color:var(--ink)}.brand svg{width:1.55em;vertical-align:middle;margin-right:.4em}.bar nav{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;font-size:.9rem}.hero{padding:clamp(2rem,6vw,5rem) 0 3rem;background:radial-gradient(ellipse at 80% 0,#185a48 0%,transparent 58%),#0d3026;color:#f7fff9}.hero .grid{display:grid;grid-template-columns:1fr minmax(300px,.7fr);gap:clamp(1.25rem,5vw,5rem);align-items:center}.hero p{color:#d2e5da}.eyebrow{font-size:.8rem;font-weight:820;letter-spacing:.14em;text-transform:uppercase}.hero .eyebrow{color:#8ce2be}h1,h2,h3,p{margin-top:0}h1,h2,h3{line-height:1.13}h1{font-size:clamp(2.1rem,5.5vw,4.5rem);letter-spacing:-.065em;margin-bottom:.8rem}h2{font-size:clamp(1.55rem,3vw,2.35rem);letter-spacing:-.04em;margin-bottom:.7rem}.hero h2{font-size:1.25rem;letter-spacing:0}.intro{font-size:1.07rem;max-width:44ch;margin-bottom:.8rem}.box{border:1px solid var(--line);border-radius:.95rem;background:white;padding:clamp(1rem,2.5vw,1.55rem);color:var(--ink)}.hero .box p{color:var(--soft)}fieldset{border:0;padding:0;margin:0;min-width:0}label{font-size:.9rem;display:block;font-weight:700;margin-bottom:.35rem}input,button{font:inherit}input:not([type=checkbox]){width:100%;border:1px solid #8aa398;border-radius:.55rem;padding:.68rem;background:white;color:var(--ink);min-width:0}button,.btn{display:inline-flex;justify-content:center;align-items:center;min-height:44px;padding:.56rem 1rem;border:1px solid transparent;border-radius:.55rem;font-weight:750;text-decoration:none;cursor:pointer;background:var(--accent);color:white;text-align:center}.btn.alt,button.alt{color:var(--accent);background:var(--tint);border-color:var(--line)}button:hover,.btn:hover{filter:brightness(.96)}button:disabled{opacity:.5;cursor:not-allowed}:focus-visible{outline:3px solid #367bdb;outline-offset:3px}.row{display:flex;align-items:center;flex-wrap:wrap;gap:.55rem}.row input{flex:1 1 12rem}.sample{font-size:.85rem;margin:.6rem 0 0}.sample button{min-height:44px;padding:.1rem .35rem;color:var(--accent);text-decoration:underline;background:none;font-size:inherit}.band{margin:1.7rem auto}.muted{color:var(--soft)}.stack{display:grid;gap:1rem}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:.85rem}.card h3{margin-bottom:.55rem;font-size:1.22rem}.card p:last-child{margin-bottom:0}.badge{display:inline-block;background:#e2f2e9;color:#105640;font-weight:780;font-size:.79rem;border-radius:1rem;padding:.25rem .62rem;margin-bottom:.6rem}.badge.demo{background:#f9edcf;color:#71510a}.notice{border-left:4px solid #b48a34;padding:.6rem .8rem;background:#fff6df;color:#513a14;border-radius:0 .45rem .45rem 0;margin:.8rem 0}.details{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr));gap:.6rem;margin:.8rem 0}.details div{background:#f0f6f2;padding:.65rem;border-radius:.5rem}.details dt{font-size:.82rem;font-weight:740;color:var(--soft)}.details dd{margin:0;overflow-wrap:anywhere}.box .row{margin-top:.8rem}.list{display:grid;gap:.7rem;padding-left:1.2rem}footer{border-top:1px solid var(--line);padding:1.4rem 0;margin-top:2.25rem;color:var(--soft)}.admin{max-width:760px}.field{margin-bottom:1rem}.error{color:#a32832;font-weight:650}.print,.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}code{overflow-wrap:anywhere}.check{display:flex;gap:.6rem;align-items:flex-start;margin:.85rem 0}.check input{margin:.4rem 0 0}[hidden]{display:none!important}@media(max-width:760px){.hero .grid{grid-template-columns:1fr}.hero{padding:2rem 0}.wrap{width:calc(100% - 1.4rem)}}
+</style></head>
+<body>
+<header><div class="bar wrap"><a class="brand" href="./index.html"><svg viewBox="0 0 302 297" aria-hidden="true"><path fill="#126345" d="M0 297 157 0 302 275 158 219 158 173 198 188 157 109 83 248 143 248 98 297Z"/></svg>Alpha Legacy</a><nav aria-label="Navegación"><a href="#hitos">Últimos hitos</a><a href="#perfiles">Perfiles</a></nav></div></header>
+<main>
+<section class="hero"><div class="wrap grid"><div><p class="eyebrow">Registro de aportes / Alpha Docere</p><h1>El trabajo deja huella.</h1><p class="intro">Revisa quién aportó, qué hizo y en qué evento. Verifica una constancia por su código, sin crear una cuenta.</p></div>
+<form id="code-form" class="box"><h2>Validar constancia</h2><label for="code">Código de la constancia</label><div class="row"><input id="code" placeholder="Ej. DEMO-…" maxlength="38" required autocapitalize="characters" autocomplete="off" spellcheck="false"><button>Verificar</button></div><p id="sample" class="sample" hidden><button type="button" class="alt" id="sample-code">Probar un código de muestra</button></p></form></div></section>
+<div class="wrap">
+<p id="mode-note" class="notice">Muestra sin validez. Los perfiles y las constancias son ficticios.</p>
+<div id="status" class="sr" role="status"></div><section id="result" class="band" tabindex="-1" hidden aria-label="Resultado de la consulta"></section>
+<section class="band" id="hitos"><p class="eyebrow">Historias compartidas</p><h2>Últimos hitos</h2><p class="muted">Explora los eventos y sus aportes registrados.</p><div id="events" class="cards"></div></section>
+<section class="band" id="perfiles"><h2>Historial por persona</h2><p class="muted">Cada perfil reúne sus roles y aportes a través de distintos eventos.</p><div id="people" class="cards"></div></section>
+<noscript><p>Activa JavaScript para usar el registro.</p></noscript>
+</div></main>
+<footer><div class="wrap">Alpha Docere · Una constancia de rol no se emite a partir de una inscripción. <a href="./storytelling.html" data-story>Historia de Alpha Legacy</a></div></footer>
+<script>const nf=new Intl.DateTimeFormat('es-CL',{timeZone:'UTC',day:'numeric',month:'long',year:'numeric'});
+function fecha(v){return nf.format(new Date(v+'T12:00:00Z'));}
+const more='€\0‚ƒ„…†‡ˆ‰Š‹Œ\0Ž\0\0‘’“”•–—˜™š›œ\0žŸ';
+function hex(str){return [...str].map(c=>{const n=c.codePointAt(0),j=more.indexOf(c);return (n<256?n:j>=0?128+j:63).toString(16).padStart(2,'0');}).join('');}
+function lines(s,max){const chunks=String(s).split(/\s+/).flatMap(x=>x.match(new RegExp('.{1,'+max+'}','gu'))||[]);const l=[];let x='';for(const k of chunks){if(x.length+k.length+1>max){l.push(x);x='';}x+=(x?' ':'')+k;}if(x)l.push(x);return l;}
+function pdf(c,base=''){
+  const demo=c.modo!=='oficial', command=[];
+  const draw=(x,y,size,t,f='F1',rgb='0.08 0.17 0.14')=>command.push(`BT /${f} ${size} Tf ${rgb} rg 1 0 0 1 ${x} ${y} Tm <${hex(t)}> Tj ET`);
+  const rect=(x,y,w,h,rgb)=>command.push(`${rgb} rg ${x} ${y} ${w} ${h} re f`);
+  rect(0,0,595,842,'0.97 0.98 0.96');rect(0,670,595,172,'0.05 0.19 0.15');rect(42,653,511,3,'0.32 0.77 0.63');
+  draw(44,792,13,'ALPHA DOCERE  /  ALPHA LEGACY','F2','0.65 0.92 0.82');
+  draw(44,734,32,'Constancia de participación','F2','1 1 1');
+  draw(44,700,12,demo?'MUESTRA NO OFICIAL  /  SIN VALIDEZ':'REGISTRO DE PARTICIPACIÓN Y ROL','F2','0.81 0.93 0.87');
+  let y=626;
+  function section(label,value,{limit=72,font=13,bold=false,gap=18}={}){
+    draw(44,y,9,label,'F2','0.07 0.39 0.30');y-=19;
+    for (const l of lines(value,limit)){draw(44,y,font,l,bold?'F2':'F1');y-=font+4;}
+    y-=gap;
+  }
+  section('PERSONA',c.nombre,{limit:35,font:22,bold:true,gap:11});
+  section('EVENTO',c.evento,{limit:59,font:14,bold:true,gap:8});
+  section('FECHA Y LUGAR',fecha(c.fecha)+' | '+c.lugar,{limit:82,font:12,gap:8});
+  section('ROL',c.rol,{limit:75,font:12,gap:8});
+  section('APORTE REGISTRADO',c.aporte,{limit:80,font:12,gap:6});
+  section(demo?'VALIDADOR DE MUESTRA':'ENTIDAD VALIDADORA',c.validador,{font:12,gap:6});
+  rect(42,48,511,101,'0.87 0.94 0.90');
+  draw(56,128,9,'CÓDIGO ÚNICO DE CONSULTA','F2');draw(56,109,15,c.codigo,'F2');
+  draw(56,91,10,demo?'Comprueba la muestra en el registro. No acredita un aporte real.':'Comprueba la vigencia y los datos en el registro de Alpha Legacy.');
+  const uri=base?base.replace(/\/$/,'')+'/registro.html?codigo='+c.codigo:'';
+  if(uri)draw(56,70,10,'Abrir ficha de verificación','F2','0.03 0.39 0.28');
+  else draw(56,70,10,'Abre la demo HTML y escribe el código para ver la ficha.');
+  const stream=command.join('\n')+'\n';
+  const obj=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>',`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> /Contents 4 0 R ${uri?' /Annots [7 0 R] ':''}>>`,`<< /Length ${stream.length} >>\nstream\n${stream}endstream`,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'];
+  if(uri)obj.push(`<< /Type /Annot /Subtype /Link /Rect [54 65 220 81] /Border [0 0 0] /A << /S /URI /URI <${hex(encodeURI(uri))}> >> >>`);
+  let out='%PDF-1.4\n', offsets=[0];obj.forEach((v,i)=>{offsets.push(out.length);out+=`${i+1} 0 obj\n${v}\nendobj\n`;});
+  const xref=out.length;out+=`xref\n0 ${offsets.length}\n0000000000 65535 f \n`+offsets.slice(1).map(x=>String(x).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  return new TextEncoder().encode(out);
+}
+
+const find=q=>document.querySelector(q),result=find('#result');
+const f=find('#code-form'),input=find('#code'),encoded=encodeURIComponent;
+let data,offline=false;
+const $=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt)e.textContent=txt;if(cls)e.className=cls;return e;};
+const anchor=(s,href,cls)=>{const a=$('a',s,cls);a.href=href;return a;};
+const codeHref=c=>'?codigo='+encoded(c.codigo);
+const eventHref=id=>'?evento='+encoded(id);
+const profileHref=id=>'?perfil='+encoded(id);
+const sort=(a,b)=>b.fecha.localeCompare(a.fecha)||a.nombre.localeCompare(b.nombre,'es');
+const event=id=>data.eventos.find(e=>e.id===id);
+const profile=id=>data.perfiles.find(p=>p.id===id);
+const amount=(n,s)=>n+' '+s+(n===1?'':'s');
+function move(params){history.pushState(null,'',location.protocol==='file:'?'#'+params:params);render(true);}
+document.addEventListener('click',e=>{const a=e.target.closest('a');if(a&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey&&a.getAttribute('href')?.startsWith('?')){e.preventDefault();move(a.getAttribute('href'));}});
+f.addEventListener('submit',e=>{e.preventDefault();if(data)move('?codigo='+encoded(input.value.trim().toUpperCase()));});
+find('#sample-code').addEventListener('click',()=>{const c=data.constancias.find(c=>c.modo==='demo');if(c){input.value=c.codigo;f.requestSubmit();}});
+addEventListener('popstate',()=>data&&render(false));
+function card(title,body,action){const d=$('article','','box card');d.append($('h3',title),$('p',body,'muted'),action);return d;}
+function block(title){const d=$('div','','box');d.append($('h2',title));return d;}
+function detail(entries){const dl=$('dl','','details');for(const [k,v] of entries){const d=$('div');d.append($('dt',k),$('dd',v));dl.append(d);}return dl;}
+function show(row,focus){
+  result.replaceChildren(row);result.hidden=false;find('#status').textContent=row.querySelector('h2')?.textContent||'Resultado';
+  if(focus){result.focus({preventScroll:true});result.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});}
+}
+function linkedList(cs,title,link){const list=$('ul','','list');for(const c of cs){const li=$('li');li.append(anchor(title(c),link(c)),$('div',c.rol,'muted'));list.append(li);}return list;}
+function cert(c){
+  const p=profile(c.perfil_id),e=event(c.evento_id),demo=c.modo!=='oficial';
+  const d=block(p.nombre);d.prepend($('span',demo?'Muestra no oficial':'Constancia encontrada',demo?'badge demo':'badge'));
+  d.append(detail([['Evento',e.nombre],['Fecha',fecha(e.fecha)],['Lugar',e.lugar],['Rol',c.rol],['Validación',demo?'Alpha Docere (ejemplo)':c.validador],['Código',c.codigo]]),$('h3','Aporte registrado'),$('p',c.aporte));
+  if(demo)d.append($('p','Esta ficha muestra el formato; no acredita un aporte real.','notice'));
+  if(c.emitida)d.append($('p','Registrada el '+fecha(c.emitida)+'.','muted'));
+  const actions=$('div','','row'),dl=anchor('Descargar PDF','#','btn');
+  if(offline){
+    dl.href='#';dl.addEventListener('click',ev=>{ev.preventDefault();const url=URL.createObjectURL(new Blob([pdf({...c,nombre:p.nombre,evento:e.nombre,fecha:e.fecha,lugar:e.lugar},['https:','http:'].includes(location.protocol)?new URL('.',location.href).href:'')],{type:'application/pdf'}));const a=anchor('',url);a.download=c.codigo+'.pdf';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60_000);});
+  }
+  actions.append(dl,anchor('Ver historial del perfil',profileHref(p.id),'btn alt'),anchor('Ver evento',eventHref(e.id),'btn alt'));
+  const copy=$('button','Copiar código','alt');copy.type='button';copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(c.codigo);find('#status').textContent='Código copiado'; copy.textContent='Copiado';}catch{input.value=c.codigo;input.focus();input.select();}});actions.append(copy);d.append(actions);return d;
+}
+function render(focus){
+  const q=new URLSearchParams(location.protocol==='file:'?location.hash.slice(1):location.search),c=q.get('codigo')?.trim().toUpperCase(),e=q.get('evento'),p=q.get('perfil');
+  if(c){input.value=c;const hit=data.constancias.find(x=>x.codigo===c);if(hit)show(cert(hit),focus);else{const x=block('Código no encontrado');x.append($('p','Revisa que lo hayas copiado completo. Si es una constancia oficial, consulta en el registro del emisor.','muted'));show(x,focus);}return;}
+  if(e){const x=event(e);if(!x)return show(block('Evento no encontrado'),focus);const c=data.constancias.filter(c=>c.evento_id===e);const d=block(x.nombre);d.append($('p',fecha(x.fecha)+' · '+x.lugar,'muted'),$('h3','Aportes registrados'),linkedList(c,c=>profile(c.perfil_id).nombre,codeHref));show(d,focus);return;}
+  if(p){const x=profile(p);if(!x)return show(block('Perfil no encontrado'),focus);const c=data.constancias.filter(c=>c.perfil_id===p).sort((a,b)=>sort(event(a.evento_id),event(b.evento_id)));const d=block(x.nombre);d.append($('p',amount(c.length,'constancia')+' en su historial','muted'),linkedList(c,c=>eventoLinea(c.evento_id),codeHref));show(d,focus);return;}
+  result.hidden=true;
+}
+function eventoLinea(id){const x=event(id);return x.nombre+' · '+fecha(x.fecha);}
+function start(payload,staticOnly){
+  data=payload;offline=staticOnly;
+  if(offline){if(location.protocol==='file:'){find('[data-story]').hidden=true;find('.brand').href='#';}}
+  if(data.modo==='demo'){find('#sample').hidden=!data.constancias.length;find('#mode-note').hidden=false;find('#mode-note').textContent='Modo demostración: fechas y eventos se basan en jornadas realizadas. Los perfiles y PDFs que ves aquí son de prueba y no tienen validez.';}
+  find('#events').replaceChildren(...[...data.eventos].sort(sort).map(e=>card(e.nombre,fecha(e.fecha)+' · '+e.lugar,anchor('Ver evento',eventHref(e.id),'btn alt'))));
+  find('#people').replaceChildren(...[...data.perfiles].sort((a,b)=>a.nombre.localeCompare(b.nombre,'es')).map(p=>card(p.nombre,amount(new Set(data.constancias.filter(c=>c.perfil_id===p.id).map(c=>c.evento_id)).size,'evento')+' en el historial',anchor('Ver perfil',profileHref(p.id),'btn alt'))));
+  if(!data.eventos.length)find('#events').append($('p','Todavía no hay eventos publicados.','muted'));
+  if(!data.perfiles.length)find('#people').append($('p','Todavía no hay perfiles publicados.','muted'));
+  render(Boolean(location.search));
+}
+
+start({"eventos":[{"id":"ai-day-yungay-2026","nombre":"AI Day Barrio Yungay","fecha":"2026-12-11","lugar":"Teatro Comunitario Novedades, Santiago"},{"id":"brecha-di-2026","nombre":"Brecha DI / Chile Tech Week","fecha":"2026-11-17","lugar":"HUB Metropolitano, Santiago"}],"perfiles":[{"id":"alma-demo","nombre":"Alma Demo"},{"id":"rio-demo","nombre":"Río Demo"}],"constancias":[{"codigo":"DEMO-A1D1A1-560B16-0F1770-000001","evento_id":"ai-day-yungay-2026","perfil_id":"alma-demo","rol":"Producción y coordinación","aporte":"Ejemplo de aporte: coordinó el paso de la exposición al escenario y apoyó la preparación de los bloques.","validador":"Alpha Docere","modo":"demo","emitida":null},{"codigo":"DEMO-B12ECA-560B16-0F1770-000002","evento_id":"brecha-di-2026","perfil_id":"alma-demo","rol":"Vinculación","aporte":"Ejemplo de aporte: conectó proyectos y colaboradores en las mesas de conversación libre.","validador":"Alpha Docere","modo":"demo","emitida":null},{"codigo":"DEMO-A1D1A1-560B16-0F1770-000003","evento_id":"ai-day-yungay-2026","perfil_id":"rio-demo","rol":"Exposición de proyecto","aporte":"Ejemplo de aporte: presentó una demostración interactiva y explicó el proyecto a quienes recorrieron las mesas.","validador":"Alpha Docere","modo":"demo","emitida":null}],"modo":"demo"},true);</script>
+</body></html>
