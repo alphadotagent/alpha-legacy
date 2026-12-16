@@ -1,0 +1,7 @@
+name,first_name,last_name,email,phone_number,numero_azar,animo_inicial,animo_inicial_pct,motivacion,palabra_azar,checkin_local_at,is_manual,ganador,cancelado
+Alma Muestra,,,alma@example.test,,,,,,,2026-12-11 16:05:01,0,0,0
+Alma Muestra,,,alma@example.test,,,,,,,2026-12-11 16:07:44,0,0,0
+Río Muestra,,,rio@example.test,,,,,,,11/12/2026 16:22,1,0,0
+Sin Llegada,,,sin@example.test,,,,,,,,0,0,0
+Registro Cancelado,,,cancelado@example.test,,,,,,,2026-12-11 16:18:19,0,0,1
+Fecha de Otro Día,,,fecha@example.test,,,,,,,2026-12-12 17:05:00,0,0,0

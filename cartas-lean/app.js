@@ -1,13 +1,17 @@
+import {setupHistory} from './history.js';
+import {setupRoster} from './roster.js';
+import {buildDiploma,loadMarks,saveMarks,eraseMarks} from './stationery.js';
 import {settings} from './config.js';
 const $=id=>document.getElementById(id);
 const element=(tag,s)=>{const x=document.createElement(tag);if(s)x.textContent=s;return x;};
 const link=(s,href)=>{const a=element('a',s);a.href=href;if(/^https:\/\//.test(href)){a.target='_blank';a.rel='noopener noreferrer';}return a;};
 const button=(s,fn)=>{const b=element('button',s);b.type='button';b.addEventListener('click',fn);return b;};
-const types={interes:'Carta de interés',participacion:'Carta de participación',recomendacion:'Carta de recomendación'};
+const types={interes:'Carta de interés',participacion:'Carta de participación',diploma:'Diploma de participación',recomendacion:'Carta de recomendación'};
 export function lookupDemo(query,sample){const q=query.trim().toUpperCase();if(q===sample.serial)return sample;return null;}
 export function makeDraft(e,type){
  const sign='\n\nAtentamente,';
  if(type==='participacion')return '[Nombre o institución]\n\nPor medio de esta carta dejamos constancia de que [persona] participó en «'+e.title+'» el [fecha verificada], como [rol]. Su aporte consistió en [acción o entregable], respaldado por [evidencia o responsable].'+sign;
+ if(type==='diploma')return 'Se deja constancia de la participación de:\n\n[Nombre y apellido]\n\nen «'+e.title+'» el [fecha verificada], como [rol].\n\n[Indicar respaldo de participación. Si aplica, completar formación y período comprobados.]';
  if(type==='recomendacion')return 'A quien corresponda:\n\nRecomiendo a [persona] para [destino]. En «'+e.title+'», su aporte fue [acción comprobable] y se respaldó con [evidencia]. Valoro especialmente [razón que conecta ese aporte con el destino].'+sign;
  return 'Hola [nombre]:\n\nEstamos explorando «'+e.title+'». '+e.story+'\n\n¿Les interesa participar? Para evaluar el encaje, necesitamos [tipo de aporte], responsable, fechas tentativas y condiciones. Esta carta no compromete fechas, recursos ni participación.'+sign;
 }
@@ -15,13 +19,63 @@ let data,lastDraft='', currentTitle=types.interes;
 const externalRefs=new Map();
 export function proofUrl(raw){try{const u=new URL(raw);return u.protocol==='https:'&&!u.username&&!u.password?u.href:null;}catch{return null;}}
 const urls={firma:null,timbre:null};
+const marks={firma:null,timbre:null};
+const epochs={firma:0,timbre:0};
 function selectEvent(id,type){if(!replaceAllowed())return;$('evento-carta').value=id;if(type)$('tipo-carta').value=type;generate();$('editor').scrollIntoView();$('texto').focus({preventScroll:true});}
 function replaceAllowed(){return $('texto').value===lastDraft||window.confirm('¿Reemplazar el texto que editaste?');}
 function generate(){const e=data.events.find(x=>x.id===$('evento-carta').value);if(!e)return;const type=$('tipo-carta').value;currentTitle=types[type];$('texto').value=lastDraft=makeDraft(e,type);$('aviso').textContent='Borrador generado.';}
 function drawEvents(){const f=$('filtro-evento').value;const items=data.events.filter(e=>f==='all'||e.status===f);$('n-eventos').textContent=items.length+' eventos';$('eventos-lista').replaceChildren();for(const e of items){const x=element('article');x.className='card';x.id='evt-'+e.id;const state=element('div',e.status+' · '+(e.date||e.month));state.className='badge';const d=element('details');d.append(element('summary','Leer su historia'),element('h3',e.hook),element('p',e.story));if(e.next)d.append(element('p','Por confirmar: '+e.next));if(e.url)d.append(link('Ver fuente',e.url));for(const p of data.persons.filter(k=>k.records.some(r=>r.event===e.id)))d.append(element('br'),link('Ver perfil: '+p.name,'#perfil-'+p.id));x.append(state,element('h3',e.title),d,button('Preparar carta',()=>selectEvent(e.id)));$('eventos-lista').append(x);}}
-function drawProfiles(){for(const p of data.persons){const x=element('article');x.className='card';x.id='perfil-'+p.id;x.append(element('h3',p.name),element('p',p.role),element('p',p.story));const ul=element('ul');for(const r of p.records){const li=element('li');const e=data.events.find(x=>x.id===r.event);const a=link(e.title,'#evt-'+e.id);a.addEventListener('click',()=>{$('filtro-evento').value='all';drawEvents();const z=$('evt-'+e.id);z.querySelector('details').open=true;});li.append(a,document.createTextNode(': '+r.role+' — '+r.status+'. '));if(r.source)li.append(link('Fuente',r.source));ul.append(li);}x.append(ul,button('Editar recomendación',()=>{if(!replaceAllowed())return;currentTitle=types.recomendacion;$('tipo-carta').value='recomendacion';$('evento-carta').value=p.records[0].event;$('texto').value=lastDraft=p.draft;$('aviso').textContent='Revisa los campos pendientes antes de usar.';$('editor').scrollIntoView();$('texto').focus({preventScroll:true});}));$('perfiles').append(x);}}
+function drawProfiles(){for(const p of data.persons){const x=element('article');x.className='card';x.id='perfil-'+p.id;x.append(element('h3',p.name),element('p',p.role),element('p',p.story));const ul=element('ul');for(const r of p.records){const li=element('li');const e=data.events.find(x=>x.id===r.event);const a=link(e.title,'#evt-'+e.id);a.addEventListener('click',()=>{$('filtro-evento').value='all';drawEvents();const z=$('evt-'+e.id);z.querySelector('details').open=true;});li.append(a,document.createTextNode(': '+r.role+' — '+r.status+'. '));if(r.source)li.append(link('Fuente',r.source));ul.append(li);}if(p.trajectory)x.append(element('p',p.trajectory));if(p.recognitions?.length){const awards=element('ul');for(const item of p.recognitions)awards.append(element('li',item.title+' · '+item.issuer+' · '+item.status));x.append(element('h4','Reconocimientos externos y convocatorias'),awards);}x.append(profileKit(p));if(p.letterSource){x.append(link(p.letterLabel,p.letterSource),element('p','El original está en Drive. Este editor genera una versión breve para adaptar.'));}x.append(ul);$('perfiles').append(x);}}
 function setImage(key,src){if(urls[key])URL.revokeObjectURL(urls[key]);urls[key]=src;for(const id of ['vista-'+key,'papel-'+key]){const img=$(id);if(src)img.src=src;else img.removeAttribute('src');img.hidden=!src;}}
-function readImage(key){const input=$(key),f=input.files[0];if(!f)return;if(!['image/png','image/jpeg'].includes(f.type)||f.size>settings.maxImageBytes){$('aviso').textContent='Usa PNG o JPG de hasta 5 MB.';input.value='';return;}const src=URL.createObjectURL(f);const img=new Image();img.onload=()=>{setImage(key,src);$('aviso').textContent='Imagen añadida localmente.';};img.onerror=()=>{URL.revokeObjectURL(src);input.value='';$('aviso').textContent='No se pudo leer la imagen.';};img.src=src;}
-async function start(){const r=await fetch(settings.dataUrl,{cache:'no-cache'});if(!r.ok)throw new Error('data');data=await r.json();$('brand').textContent=settings.organization+' · '+settings.modeLabel;$('footer').textContent=settings.organization+' · Validador previsto: '+settings.validator+' · sin emisión oficial';for(const e of data.events){const o=element('option',e.title);o.value=e.id;$('evento-carta').append(o);}drawEvents();drawProfiles();generate();$('filtro-evento').addEventListener('change',drawEvents);$('generar').addEventListener('click',()=>{if(replaceAllowed())generate();});for(const key of Object.keys(urls))$(key).addEventListener('change',()=>readImage(key));$('limpiar').addEventListener('click',()=>{for(const key of Object.keys(urls)){$(key).value='';setImage(key,null);}$('aviso').textContent='Imágenes retiradas.';});$('imprimir').addEventListener('click',()=>{$('papel-brand').textContent=settings.organization;$('papel-titulo').textContent=currentTitle;$('papel-texto').textContent=$('texto').value;$('papel-firmante').textContent=settings.signer;window.print();});$('validar-form').addEventListener('submit',e=>{e.preventDefault();const x=lookupDemo($('serie').value,data.demo);const out=$('resultado');out.textContent=x?x.serial+' · '+x.status+' · '+x.kind:'Serie no encontrada. No se consultó un registro oficial.';const ref=x&&externalRefs.get(x.serial);if(ref)out.append(document.createTextNode(' · '),link('Comprobante externo de prueba (no verificado)',ref));});$('serie-demo').addEventListener('click',()=>{$('serie').value=data.demo.serial;$('validar-form').requestSubmit();});$('vincular-form').addEventListener('submit',e=>{e.preventDefault();const record=lookupDemo($('ref-serie').value,data.demo),url=proofUrl($('ref-enlace').value);if(!record||!url){$('ref-estado').textContent='Usa la serie de ejemplo y un enlace HTTPS sin credenciales.';return;}externalRefs.set(record.serial,url);$('ref-estado').textContent='Asociado solo en esta sesión. El comprobante no se ha verificado.';$('serie').value=record.serial;$('validar-form').requestSubmit();});$('ref-serie').value=data.demo.serial;}
+function readImage(key){const input=$(key),f=input.files[0];if(!f)return;if(!['image/png','image/jpeg'].includes(f.type)||f.size>settings.maxImageBytes){$('aviso').textContent='Usa PNG o JPG de hasta 5 MB.';input.value='';return;}const loading=++epochs[key];const src=URL.createObjectURL(f);const img=new Image();img.onload=()=>{if(loading!==epochs[key]){URL.revokeObjectURL(src);return;}marks[key]=f;setImage(key,src);$('aviso').textContent='Imagen añadida localmente.';};img.onerror=()=>{URL.revokeObjectURL(src);input.value='';$('aviso').textContent='No se pudo leer la imagen.';};img.src=src;}
+async function start(){const r=await fetch(settings.dataUrl,{cache:'no-cache'});if(!r.ok)throw new Error('data');data=await r.json();$('brand').textContent=settings.organization+' · '+settings.modeLabel;$('footer').textContent=settings.organization+' · Validador previsto: '+settings.validator+' · sin emisión oficial';for(const e of data.events){const o=element('option',e.title);o.value=e.id;$('evento-carta').append(o);}drawEvents();drawProfiles();generate();$('filtro-evento').addEventListener('change',drawEvents);$('generar').addEventListener('click',()=>{if(replaceAllowed())generate();});for(const key of Object.keys(urls))$(key).addEventListener('change',()=>readImage(key));$('limpiar').addEventListener('click',()=>{for(const key of Object.keys(urls)){epochs[key]++;$(key).value='';marks[key]=null;setImage(key,null);}$('aviso').textContent='Imágenes retiradas.';});$('imprimir').addEventListener('click',()=>{$('paper').classList.toggle('diploma',currentTitle===types.diploma);$('papel-brand').textContent=settings.organization;$('papel-titulo').textContent=currentTitle;$('papel-texto').textContent=$('texto').value;$('papel-firmante').textContent=settings.signer;window.print();});$('validar-form').addEventListener('submit',e=>{e.preventDefault();const x=lookupDemo($('serie').value,data.demo);const out=$('resultado');out.textContent=x?x.serial+' · '+x.status+' · '+x.kind:'Serie no encontrada. No se consultó un registro oficial.';const ref=x&&externalRefs.get(x.serial);if(ref)out.append(document.createTextNode(' · '),link('Comprobante externo de prueba (no verificado)',ref));});$('serie-demo').addEventListener('click',()=>{$('serie').value=data.demo.serial;$('validar-form').requestSubmit();});$('vincular-form').addEventListener('submit',e=>{e.preventDefault();const record=lookupDemo($('ref-serie').value,data.demo),url=proofUrl($('ref-enlace').value);if(!record||!url){$('ref-estado').textContent='Usa la serie de ejemplo y un enlace HTTPS sin credenciales.';return;}externalRefs.set(record.serial,url);$('ref-estado').textContent='Asociado solo en esta sesión. El comprobante no se ha verificado.';$('serie').value=record.serial;$('validar-form').requestSubmit();});$('ref-serie').value=data.demo.serial; wireVault();const openHistory=setupHistory(data,{byId:$});setupRoster(data,{byId:$,openImportedDraft,openHistory});}
 if(typeof document!=='undefined')start().catch(()=>{$('app-error').textContent='No se pudo abrir la base de muestra. Recarga e inténtalo de nuevo.';});
 
+
+function openProfileDocument(p,type){
+ if(!replaceAllowed())return;
+ const record=p.records.find(r=>r.event===p.primaryEvent)||p.records[0];
+ const event=data.events.find(e=>e.id===record.event);
+ $('evento-carta').value=event.id;
+ $('tipo-carta').value=type;
+ currentTitle=types[type];
+ if(type==='diploma')$('texto').value=lastDraft=buildDiploma(p,event,record,event.date||'[fecha confirmada]');
+ else $('texto').value=lastDraft=p.draft.replace('[destino]',p.destination||'[nombre de la oportunidad]');
+ $('aviso').textContent='Borrador para revisión. No emitido.';
+ $('editor').scrollIntoView();$('texto').focus({preventScroll:true});
+}
+function profileKit(p){
+ const kit=element('div');kit.className='grid-kit';
+ function piece(title,desc){const x=element('article');x.className='kit-piece';x.append(element('h4',title),element('p',desc));kit.append(x);return x;}
+ const medal=piece('Medalla','Reconocimiento visual de participación. El PNG no acredita un rol por sí solo.');
+ if(p.records.some(r=>r.event==='yungay')){
+  const img=element('img');img.src='./medalla-yungay.png';img.alt='Medalla AI Day Barrio Yungay 2026';img.width=120;img.height=120;img.loading='lazy';
+  const a=link('Descargar PNG de muestra','./medalla-yungay.png');a.download='Medalla-AI-Day-Barrio-Yungay-2026.png';
+  medal.append(img,a);
+ }else medal.append(element('p',p.id==='alma-demo'?'Medalla de formación: muestra sin arte definido.':'Pendiente de asignar a un evento.'));
+ const diploma=piece('Diploma de participación','Evento, fecha, rol y respaldo. No equivale a una recomendación.');
+ diploma.append(button('Editar diploma',()=>openProfileDocument(p,'diploma')));
+ const letter=piece('Carta de recomendación','Cuenta cómo trabajó la persona y por qué la recomiendas para una oportunidad.');
+ letter.append(button('Editar carta',()=>openProfileDocument(p,'recomendacion')));
+ return kit;
+}
+
+
+function wireVault(){
+ const note=s=>$('aviso').textContent=s;
+ let revision=0;
+ for(const key of Object.keys(marks))$(key).addEventListener('change',()=>revision++);
+ $('limpiar').addEventListener('click',()=>revision++);
+ loadMarks().then(record=>{if(!record||revision)return;for(const key of Object.keys(marks)){if(record[key] instanceof Blob&&['image/png','image/jpeg'].includes(record[key].type)&&record[key].size<=settings.maxImageBytes){marks[key]=record[key];setImage(key,URL.createObjectURL(record[key]));}}if(Object.values(marks).some(Boolean))note('Imágenes recuperadas de este navegador.');}).catch(()=>{});
+ $('guardar-sellos').addEventListener('click',async()=>{revision++;if(!Object.values(marks).some(Boolean)){note('Añade una firma o un timbre primero.');return;}try{await saveMarks({...marks});note('Imágenes guardadas solo en este navegador.');}catch{note('No se pudieron guardar. Todavía puedes imprimir el borrador.');}});
+ $('borrar-sellos').addEventListener('click',async()=>{revision++;try{await eraseMarks();for(const key of Object.keys(marks)){epochs[key]++;marks[key]=null;$(key).value='';setImage(key,null);}note('Imágenes guardadas eliminadas de este navegador.');}catch{note('No se pudo confirmar el borrado local.');}});
+}
+function openImportedDraft(person,event,type){
+ if(!person.approved||!replaceAllowed())return;
+ $('evento-carta').value=event.id;$('tipo-carta').value=type;currentTitle=types[type];
+ const withSupport=person.role.trim()&&person.evidence.trim();const role=withSupport?person.role.trim():'asistente';
+ const personModel={name:person.name};
+ $('texto').value=lastDraft=buildDiploma(personModel,event,{role,status:'Check-in revisado en la lista local'+(withSupport?' y rol respaldado':'')},event.date||person.at.slice(0,10));
+ $('aviso').textContent='Diploma de muestra de '+person.name+'. El CSV no genera una credencial oficial.';
+ $('editor').scrollIntoView();$('texto').focus({preventScroll:true});
+}
