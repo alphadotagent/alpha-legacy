@@ -6,7 +6,7 @@ export function setupRoster(data,{byId,openImportedDraft,openHistory}){
  const events=data.events.filter(e=>e.status==='Antecedente');
  for(const e of events){const o=document.createElement('option');o.value=e.id;o.textContent=e.title;selection.append(o);}
  selection.value=events.some(e=>e.id==='yungay')?'yungay':events[0]?.id||'';
- let current=null,token=0,page=0;const pageSize=24;
+ let current=null,token=0,page=0,remembered=false;const pageSize=24;
  function emit(text){$('ingreso-aviso').textContent=text;}
  function cell(tag,text){const e=document.createElement(tag);e.textContent=text;return e;}
  function action(text,cb){const b=cell('button',text);b.type='button';b.addEventListener('click',cb);return b;}
@@ -21,7 +21,7 @@ export function setupRoster(data,{byId,openImportedDraft,openHistory}){
    const s=cell('details','');s.append(cell('summary',person.name+(person.approved?' · asistencia revisada':' · por revisar')),cell('p',person.at+(person.manual?' · check-in manual':'')));
    const fields=cell('div','');fields.className='row';
    fields.append(field('Rol comprobado',person.role,100,v=>person.role=v),field('Aporte especial',person.contribution,220,v=>person.contribution=v),field('Respaldo del aporte',person.evidence,220,v=>person.evidence=v));s.append(fields);
-   s.append(action(person.approved?'Volver a pendiente':'Marcar asistencia revisada',()=>{person.approved=!person.approved;show();}));
+   s.append(action(person.approved?'Volver a pendiente':'Marcar asistencia revisada',async()=>{person.approved=!person.approved;show();if(!remembered){emit('Revisión anotada. Guarda la lista para conservarla al recargar.');return;}try{await saveRoster(current.eventId,current);emit('Revisión guardada en la lista de este navegador.');}catch{emit('La revisión cambió en pantalla, pero no se pudo guardar.');}}));
    if(person.identityRef)s.append(action("Ver coincidencias en otros eventos",()=>openHistory(person.identityRef,current)));
    if(person.approved){
     s.append(action('Preparar diploma',()=>openImportedDraft(person,e,'diploma')));
@@ -37,7 +37,7 @@ export function setupRoster(data,{byId,openImportedDraft,openHistory}){
    list.append(bar);
   }
  }
- function reset(){token++;current=null;page=0;$('ingreso-csv').value='';show();}
+ function reset(){token++;remembered=false;current=null;page=0;$('ingreso-csv').value='';show();}
  selection.addEventListener('change',()=>{if(current&&!window.confirm('¿Cambiar de evento y dejar esta vista? Guarda los cambios si quieres conservarlos.')){selection.value=current.eventId;return;}reset();emit('Evento seleccionado.');});
  $('ingreso-csv').addEventListener('change',async()=>{
   const file=$('ingreso-csv').files[0];if(!file)return;const eventId=selection.value;
@@ -46,11 +46,11 @@ export function setupRoster(data,{byId,openImportedDraft,openHistory}){
   if(current&&!window.confirm('¿Reemplazar la lista cargada en esta vista?')){$('ingreso-csv').value='';return;}
   const job=++token;
   try{const bytes=await file.arrayBuffer();let raw;try{raw=new TextDecoder('utf-8',{fatal:true}).decode(bytes);}catch{raw=new TextDecoder('windows-1252').decode(bytes);}
-  const matches=new Map();const result=classifyCsv(raw,eventId==='yungay'?'2026-12-11':null,(id,mail)=>matches.set(id,mail));raw='';const withMail=result.candidates.filter(p=>matches.has(p.id));let linkError=false;if(withMail.length){try{await Promise.all(withMail.map(async person=>{const ref=await emailFingerprint(matches.get(person.id));if(ref)person.identityRef=ref;}));}catch{linkError=true;}finally{matches.clear();}}if(job!==token)return;current={eventId,...result};page=0;show();emit(linkError?'Candidatos disponibles; este navegador no pudo vincular correos.':'Candidatos disponibles para revisar. No se guarda el CSV ni el correo en claro.');}
+  const matches=new Map();const result=classifyCsv(raw,eventId==='yungay'?'2026-12-11':null,(id,mail)=>matches.set(id,mail));raw='';const withMail=result.candidates.filter(p=>matches.has(p.id));let linkError=false;if(withMail.length){try{await Promise.all(withMail.map(async person=>{const ref=await emailFingerprint(matches.get(person.id));if(ref)person.identityRef=ref;}));}catch{linkError=true;}finally{matches.clear();}}if(job!==token)return;current={eventId,...result};remembered=false;page=0;show();emit(linkError?'Candidatos disponibles; este navegador no pudo vincular correos.':'Candidatos disponibles para revisar. No se guarda el CSV ni el correo en claro.');}
   catch(err){if(job===token)emit(err.message||'No pude leer el CSV.');}finally{if(job===token)$('ingreso-csv').value='';}
  });
- $('ingreso-guardar').addEventListener('click',async()=>{if(!current){emit('No hay lista cargada.');return;}try{await saveRoster(current.eventId,current);emit('Lista guardada solo en este navegador, sin correos ni teléfonos.');}catch{emit('No se pudo guardar la lista en este navegador.');}});
- $('ingreso-cargar').addEventListener('click',async()=>{if(current&&!window.confirm('¿Reemplazar la lista en pantalla por la copia guardada?'))return;const eventId=selection.value,job=++token;try{const saved=await loadRoster(eventId);if(job!==token)return;if(!saved){emit('Este evento no tiene una lista guardada.');return;}current=saved;page=0;show();emit('Lista local recuperada.');}catch{emit('No se pudo recuperar la lista local.');}});
+ $('ingreso-guardar').addEventListener('click',async()=>{if(!current){emit('No hay lista cargada.');return;}try{await saveRoster(current.eventId,current);remembered=true;emit('Lista guardada solo en este navegador, sin correos ni teléfonos.');}catch{emit('No se pudo guardar la lista en este navegador.');}});
+ $('ingreso-cargar').addEventListener('click',async()=>{if(current&&!window.confirm('¿Reemplazar la lista en pantalla por la copia guardada?'))return;const eventId=selection.value,job=++token;try{const saved=await loadRoster(eventId);if(job!==token)return;if(!saved){emit('Este evento no tiene una lista guardada.');return;}current=saved;remembered=true;page=0;show();emit('Lista local recuperada.');}catch{emit('No se pudo recuperar la lista local.');}});
  $('ingreso-borrar').addEventListener('click',async()=>{const eventId=selection.value;if(!eventId||!window.confirm('¿Borrar la lista guardada de este evento en este navegador?'))return;try{await eraseRoster(eventId);if(selection.value===eventId){reset();emit('Lista local borrada. No se modificó el CSV original.');}}catch{emit('No se pudo confirmar el borrado.');}});
 }
 

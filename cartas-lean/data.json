@@ -31,7 +31,6 @@
           "status": "Dato ficticio"
         }
       ],
-      "draft": "A quien corresponda:\n\nEste texto es ficticio. En el Encuentro de proyectos de muestra, Alma Demo facilitó una actividad de sensores y dejó una guía para probar sus lecturas.\n\nAtentamente,",
       "trajectory": "Muestra de trabajo en equipo.",
       "recognitions": [
         {
@@ -39,7 +38,11 @@
           "issuer": "Entidad de ejemplo",
           "status": "Postulación, no premio"
         }
-      ]
+      ],
+      "recommendation": {
+        "background": "Ejemplo ficticio de formación en equipo.",
+        "contribution": "En el evento de muestra documentó cómo probar un prototipo y dejó una guía reutilizable."
+      }
     }
   ],
   "demo": {
