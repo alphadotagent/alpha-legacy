@@ -1,51 +1,30 @@
 {
   "events": [
     {
-      "id": "DEMO-E1",
-      "title": "Semana de proyectos (muestra)",
-      "status": "Propuesta",
-      "month": "Febrero",
-      "hook": "Los anfitriones abren el programa",
-      "story": "Cada anfitrión propone una actividad y define qué necesita para confirmarla.",
-      "next": "Validar sede, fecha y responsable."
-    },
-    {
-      "id": "DEMO-E2",
-      "title": "Encuentro de proyectos (muestra)",
+      "id": "demo-evento",
+      "title": "Encuentro de proyectos ficticio",
       "status": "Antecedente",
-      "date": "11 dic 2026 · ficticio",
-      "hook": "Del prototipo a una explicación",
-      "story": "En este ejemplo ficticio, un equipo mostró cómo interpretaba tres lecturas de un sensor."
+      "date": "11 dic 2026 · ejemplo",
+      "hook": "De medición a prototipo",
+      "story": "Ejemplo ficticio de formación en equipo.",
+      "body": "Ejemplo de un equipo que documentó su prototipo."
     }
   ],
   "persons": [
     {
-      "id": "persona-demo",
-      "name": "Alma Demo",
-      "role": "Facilitadora ficticia",
-      "story": "En el ejemplo, Alma ayudó al equipo a convertir tres mediciones en una explicación que otra persona pudiera repetir.",
+      "id": "demo-perfil",
+      "name": "Persona de muestra",
+      "role": "Participante ficticia",
+      "story": "Perfil de ejemplo, sin validez.",
       "records": [
         {
-          "event": "DEMO-E2",
-          "role": "Facilitación del taller",
-          "status": "Dato ficticio",
-          "attendance": {
-            "status": "confirmed",
-            "reviewer": "Revisor de muestra"
-          }
-        }
-      ],
-      "trajectory": "Muestra de trabajo en equipo.",
-      "recognitions": [
-        {
-          "title": "Convocatoria ficticia",
-          "issuer": "Entidad de ejemplo",
-          "status": "Postulación, no premio"
+          "event": "demo-evento",
+          "role": "Asistente",
+          "status": "Caso ficticio"
         }
       ],
       "recommendation": {
-        "background": "Caso ficticio de formación en equipo.",
-        "contribution": "En el evento de muestra documentó cómo probar un prototipo y dejó una guía reutilizable."
+        "contribution": "La persona ficticia documentó su parte del prototipo."
       }
     }
   ],

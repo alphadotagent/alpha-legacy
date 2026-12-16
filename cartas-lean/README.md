@@ -1,9 +1,10 @@
-# Eventos y cartas · front con datos ficticios
+# Alpha Legacy · candidata 1.0
 
-Sirve esta carpeta por HTTP, por ejemplo `python3 -m http.server 8000`, o úsala como raíz de un proyecto estático en Vercel. No incluye los expedientes reales, la medalla privada ni claves.
+Sitio estático con ejemplos ficticios: sirve esta carpeta por HTTP. Configuración de Firebase ausente por defecto. No contiene expedientes ni credenciales reales.
 
-- `config.js`: variables globales para el frente; ahí nunca van secretos.
-- `data.json`: eventos, perfiles y una serie ficticia.
-- `acreditacion-muestra.csv`: entrada sintética para probar fechas, duplicados y revisión. Selecciona el evento de muestra.
-- El historial local usa un HMAC con clave local para comparar correos sin conservarlos en claro. Las marcas gráficas y notas se guardan solo por decisión en el navegador. No son firma electrónica ni validación oficial.
-- `firebase-model.md`: modelo del futuro backend; no está desplegado. No hay credenciales emitidas, datos compartidos ni transacciones Stellar.
+- Flujos: [docs/flujos-1.0.md](docs/flujos-1.0.md).
+- Configuración: [docs/firebase-setup.md](docs/firebase-setup.md).
+- QA: [docs/qa-10.md](docs/qa-10.md).
+- `npm run test:firebase` ejecuta el emulador con demo-alpha-legacy.
+- `npm run build:firebase` genera el directorio de Hosting con datos ficticios.
+- Stellar no está incluido.

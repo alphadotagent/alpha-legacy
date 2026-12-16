@@ -1,3 +1,4 @@
+import {firebaseEnabled,lookupShared,serialPattern} from './firebase-registry.js';
 export function normalizeSerial(value){
  return String(value??'').trim().toUpperCase().replace(/[\u2010-\u2015\u2212]/g,'-').replace(/\s*-\s*/g,'-');
 }
@@ -11,9 +12,18 @@ export function serialResult(value,sample){
 }
 export function setupSerial(data,{byId,createLink,externalRefs,lookupLocal}){
  const $=byId,form=$('validar-form'),input=$('serie'),output=$('resultado');
- function show({focus=false}={}){
+ let request=0;
+ async function show({focus=false}={}){
+  const version=++request;
   const serial=normalizeSerial(input.value),local=serial.startsWith("LOCAL-")&&lookupLocal?.(serial);
-  const result=local?{kind:"local",serial,title:local.status==="confirmed"?"Validado por Alpha Docere · Nivel 2.0":"Validación retirada por Alpha Docere",body:local.name+" · "+local.eventName+" · Asistencia. Disponible para consulta en este navegador."}:serial.startsWith("LOCAL-")?{kind:"missing",serial,title:"Serie local no encontrada aquí",body:"La serie podría estar guardada en otro navegador. No significa que sea inválida."}:serialResult(input.value,data.demo);if(result.kind!=='input')input.value=result.serial;
+  let result=local?{kind:"local",serial,title:local.status==="confirmed"?"Validado por Alpha Docere · Nivel 2.0":"Validación retirada por Alpha Docere",body:local.name+" · "+local.eventName+" · Asistencia. Disponible para consulta en este navegador."}:serial.startsWith("LOCAL-")?{kind:"missing",serial,title:"Serie local no encontrada aquí",body:"La serie podría estar guardada en otro navegador. No significa que sea inválida."}:serialResult(input.value,data.demo);if(firebaseEnabled&&serialPattern.test(serial)){
+   output.hidden=false;output.dataset.state='query';output.textContent='Consultando Firebase…';
+   const shared=await lookupShared(serial);if(version!==request)return;
+   if(shared.kind==='found'){const d=shared.data;result={kind:'shared',serial,title:d.status==='confirmed'?'Validado por Alpha Docere · Nivel 2.0':'Validación retirada por Alpha Docere',body:'Diploma de participación · Registro compartido. Esta consulta no revela datos personales.'};}
+   else if(shared.kind==='missing') result={kind:'missing',serial,title:'Serie no encontrada',body:'Firebase no encontró esa serie exacta. Revisa el código del documento.'};
+   else result={kind:'offline',serial,title:'No pudimos comprobar la serie ahora',body:'No se pudo consultar el registro compartido. Esto no significa que el documento sea inválido.'};
+  }
+  if(result.kind!=='input')input.value=result.serial;
   output.hidden=false;output.dataset.state=result.kind;output.replaceChildren();
   const node=(t,s)=>{const x=document.createElement(t);x.textContent=s;return x;};
   output.append(node('h3',result.title));
@@ -29,7 +39,7 @@ export function setupSerial(data,{byId,createLink,externalRefs,lookupLocal}){
  }
  form.addEventListener('submit',e=>{e.preventDefault();show({focus:true});});
  $('serie-demo').addEventListener('click',()=>{input.value=data.demo.serial;show({focus:true});});
- input.addEventListener('input',()=>{output.hidden=true;input.setAttribute('aria-invalid','false');});
+ input.addEventListener('input',()=>{request++;output.hidden=true;input.setAttribute('aria-invalid','false');});
  const fromHash=new URLSearchParams(window.location.hash.slice(1)).get('serie');
  const incoming=fromHash??new URLSearchParams(window.location.search).get('serie');if(incoming!==null){input.value=incoming.slice(0,65);show();}
  return {show};

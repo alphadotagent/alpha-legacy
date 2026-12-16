@@ -1,0 +1,4 @@
+node_modules/
+firebase-public/
+firebase-debug.log*
+firestore-debug.log*

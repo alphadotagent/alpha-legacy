@@ -1,0 +1,74 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  function admin() { return request.auth != null && request.auth.token.get('legacyAdmin',false) == true; }
+  function reviewer(event) { return request.auth != null && request.auth.token.get('legacyReviewer',false) == true && request.auth.token.get('legacyEvent','') == event; }
+  function has(data, fields) { return data.keys().hasAll(fields) && data.keys().hasOnly(fields); }
+  function str(v,n) { return v is string && v.size() > 0 && v.size() <= n; }
+  function ser(s) { return s is string && s.matches('^AL-[A-F0-9]{32}$'); }
+  function queueShape(d) {
+   return has(d,['eventId','eventName','name','role','evidence','status','reviewedBy','serial','updatedAt'])
+    && str(d.eventId,80) && str(d.eventName,180) && str(d.name,180) && str(d.role,120)
+    && d.evidence is string && d.evidence.size() <= 1200 && d.reviewedBy is string
+    && d.reviewedBy.size() <= 128 && d.serial is string && d.updatedAt == request.time;
+  }
+  function queueSame(a,b) { return a.eventId == b.eventId && a.eventName == b.eventName && a.name == b.name; }
+  function pubShape(d,s) {
+   return has(d,['serial','type','issuer','level','status','revision','issuedAt','updatedAt'])
+    && ser(s) && d.serial == s && d.type == 'diploma-asistencia' && d.issuer == 'Alpha Docere' && d.level == '2.0'
+    && d.status in ['confirmed','withdrawn'] && d.revision is int && d.revision >= 1
+    && d.issuedAt is timestamp && d.updatedAt == request.time;
+  }
+  function privatePath(s) { return /databases/$(database)/documents/registry/$(s); }
+  function publicPath(s) { return /databases/$(database)/documents/publicValidation/$(s); }
+  function queuePath(k) { return /databases/$(database)/documents/reviewQueue/$(k); }
+  function unchangedIssued(now,old) {
+   return now.serial == old.serial && now.type == old.type && now.issuer == old.issuer
+    && now.level == old.level && now.issuedAt == old.issuedAt && now.revision == old.revision + 1;
+  }
+  match /reviewQueue/{k} {
+   allow get,list: if admin() || reviewer(resource.data.eventId);
+   allow create: if admin() && k.matches('^Q-[A-F0-9]{64}$') && queueShape(request.resource.data)
+    && request.resource.data.status == 'pending' && request.resource.data.reviewedBy == '' && request.resource.data.serial == '';
+   allow update: if queueShape(request.resource.data) && queueSame(request.resource.data,resource.data) && (
+    ((admin() || reviewer(resource.data.eventId)) && resource.data.status == 'pending' && request.resource.data.status == 'reviewed'
+      && str(request.resource.data.evidence,1200) && request.resource.data.reviewedBy == request.auth.uid && request.resource.data.serial == '')
+    || (admin() && resource.data.status == 'reviewed' && request.resource.data.status == 'issued'
+      && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','serial','updatedAt'])
+      && ser(request.resource.data.serial) && getAfter(privatePath(request.resource.data.serial)).data.queueId == k)
+   );
+  }
+  match /publicValidation/{s} {
+   allow get: if ser(s);
+   allow create: if admin() && pubShape(request.resource.data,s) && request.resource.data.status == 'confirmed'
+    && request.resource.data.revision == 1 && request.resource.data.issuedAt == request.time
+    && !exists(privatePath(s)) && getAfter(privatePath(s)).data.projection == request.resource.data;
+   allow update: if admin() && pubShape(request.resource.data,s)
+    && unchangedIssued(request.resource.data,resource.data)
+    && resource.data.status == 'confirmed' && request.resource.data.status == 'withdrawn'
+    && get(privatePath(s)).data.projection == resource.data
+    && getAfter(privatePath(s)).data.projection == request.resource.data;
+  }
+  match /registry/{s} {
+   allow get,list: if admin();
+   allow create: if admin() && has(request.resource.data,['queueId','name','eventId','eventName','role','projection'])
+    && str(request.resource.data.queueId,80) && pubShape(request.resource.data.projection,s)
+    && request.resource.data.projection.status == 'confirmed' && request.resource.data.projection.revision == 1
+    && request.resource.data.projection.issuedAt == request.time && !exists(publicPath(s))
+    && getAfter(publicPath(s)).data == request.resource.data.projection
+    && queueForIssue(request.resource.data,s);
+   allow update: if admin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['projection'])
+    && pubShape(request.resource.data.projection,s)
+    && unchangedIssued(request.resource.data.projection,resource.data.projection)
+    && resource.data.projection.status == 'confirmed' && request.resource.data.projection.status == 'withdrawn'
+    && get(publicPath(s)).data == resource.data.projection
+    && getAfter(publicPath(s)).data == request.resource.data.projection;
+  }
+  function queueForIssue(d,s) {
+   let q = get(queuePath(d.queueId)).data;
+   let n = getAfter(queuePath(d.queueId)).data;
+   return q.status == 'reviewed' && n.status == 'issued' && n.serial == s
+    && q.name == d.name && q.eventId == d.eventId && q.eventName == d.eventName && q.role == d.role;
+  }
+ }
+}
