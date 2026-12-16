@@ -9,10 +9,11 @@ export function serialResult(value,sample){
  if(serial.startsWith('DEMO-'))return {kind:'missing',serial,title:'Serie de prueba no encontrada',body:'No coincide con el ejemplo disponible. Puedes cargar la serie de prueba con un clic.'};
  return {kind:'offline',serial,title:'Consulta oficial no disponible',body:'El registro oficial aún no está conectado. No se pudo verificar esta serie; eso no significa que sea inválida.'};
 }
-export function setupSerial(data,{byId,createLink,externalRefs}){
+export function setupSerial(data,{byId,createLink,externalRefs,lookupLocal}){
  const $=byId,form=$('validar-form'),input=$('serie'),output=$('resultado');
  function show({focus=false}={}){
-  const result=serialResult(input.value,data.demo);if(result.kind!=='input')input.value=result.serial;
+  const serial=normalizeSerial(input.value),local=serial.startsWith("LOCAL-")&&lookupLocal?.(serial);
+  const result=local?{kind:"local",serial,title:local.status==="confirmed"?"Asistencia validada en este navegador":"Validación local retirada",body:local.name+" · "+local.eventName+". No es un registro oficial compartido."}:serial.startsWith("LOCAL-")?{kind:"missing",serial,title:"Serie local no encontrada aquí",body:"La serie podría estar guardada en otro navegador. No significa que sea inválida."}:serialResult(input.value,data.demo);if(result.kind!=='input')input.value=result.serial;
   output.hidden=false;output.dataset.state=result.kind;output.replaceChildren();
   const node=(t,s)=>{const x=document.createElement(t);x.textContent=s;return x;};
   output.append(node('h3',result.title));

@@ -1,7 +1,7 @@
 
 import {classifyCsv} from './accreditation.js';
 import {loadRoster,saveRoster,eraseRoster,emailFingerprint} from './stationery.js';
-export function setupRoster(data,{byId,openImportedDraft,openHistory}){
+export function setupRoster(data,{byId,openImportedDraft,openHistory,onReview}){
  const $=byId, list=$('ingreso-lista'), selection=$('ingreso-evento');
  const events=data.events.filter(e=>e.status==='Antecedente');
  for(const e of events){const o=document.createElement('option');o.value=e.id;o.textContent=e.title;selection.append(o);}
@@ -20,8 +20,9 @@ export function setupRoster(data,{byId,openImportedDraft,openHistory}){
    const c=cell('article','');c.className='card';
    const s=cell('details','');s.append(cell('summary',person.name+(person.approved?' · asistencia revisada':' · por revisar')),cell('p',person.at+(person.manual?' · check-in manual':'')));
    const fields=cell('div','');fields.className='row';
-   fields.append(field('Rol comprobado',person.role,100,v=>person.role=v),field('Aporte especial',person.contribution,220,v=>person.contribution=v),field('Respaldo del aporte',person.evidence,220,v=>person.evidence=v));s.append(fields);
-   s.append(action(person.approved?'Volver a pendiente':'Marcar asistencia revisada',async()=>{person.approved=!person.approved;show();if(!remembered){emit('Revisión anotada. Guarda la lista para conservarla al recargar.');return;}try{await saveRoster(current.eventId,current);emit('Revisión guardada en la lista de este navegador.');}catch{emit('La revisión cambió en pantalla, pero no se pudo guardar.');}}));
+   fields.append(field('Rol declarado',person.role,100,v=>{person.role=v;person.roleVerified=false;}),field('Aporte o recuerdo (no cita textual)',person.contribution,220,v=>person.contribution=v),field('Respaldo del rol',person.evidence,220,v=>{person.evidence=v;person.roleVerified=false;}));s.append(fields);
+   if(person.approved)s.append(action(person.roleVerified?'Quitar validación del rol':'Validar rol por separado',async()=>{if(!person.roleVerified&&(!person.role.trim()||!person.evidence.trim())){emit('Agrega el rol y una evidencia antes de validarlo.');return;}const previous=person.roleVerified;person.roleVerified=!previous;try{await onReview(person,e,'confirm');if(remembered)await saveRoster(current.eventId,current);show();emit(person.roleVerified?'Rol respaldado, separado del check-in.':'Rol retirado. La asistencia se mantiene.');}catch{person.roleVerified=previous;show();emit('No pude confirmar el cambio de rol.');}}));
+   s.append(action(person.approved?'Volver a pendiente':'Marcar asistencia revisada',async()=>{const mode=person.approved?'withdraw':'confirm',prev=person.approved;try{const record=await onReview(person,e,mode);person.approved=mode==='confirm';if(remembered)await saveRoster(current.eventId,current);show();emit(record?(person.approved?'Asistencia validada. Serie local '+record.serial+'.':'Validación retirada; se conserva la serie.'):('Sin serie activa.'));}catch{person.approved=prev;show();emit('No se pudo confirmar la escritura local. Revisa el listado antes de repetir.');}}));
    if(person.identityRef)s.append(action("Ver coincidencias en otros eventos",()=>openHistory(person.identityRef,current)));
    if(person.approved){
     s.append(action('Preparar diploma',()=>openImportedDraft(person,e,'diploma')));

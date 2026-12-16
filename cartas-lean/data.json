@@ -28,7 +28,11 @@
         {
           "event": "DEMO-E2",
           "role": "Facilitación del taller",
-          "status": "Dato ficticio"
+          "status": "Dato ficticio",
+          "attendance": {
+            "status": "confirmed",
+            "reviewer": "Revisor de muestra"
+          }
         }
       ],
       "trajectory": "Muestra de trabajo en equipo.",
@@ -40,7 +44,7 @@
         }
       ],
       "recommendation": {
-        "background": "Ejemplo ficticio de formación en equipo.",
+        "background": "Caso ficticio de formación en equipo.",
         "contribution": "En el evento de muestra documentó cómo probar un prototipo y dejó una guía reutilizable."
       }
     }

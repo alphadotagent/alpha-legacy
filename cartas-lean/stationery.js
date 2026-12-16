@@ -63,3 +63,16 @@ export const loadProfileNote=ref=>transact('readonly',s=>s.get('profile:'+ref));
 export const saveProfileNote=(ref,notes)=>transact('readwrite',s=>s.put(notes,'profile:'+ref));
 export const eraseProfileNote=ref=>transact('readwrite',s=>s.delete('profile:'+ref));
 
+
+export const readRegistry=async()=>await transact('readonly',s=>s.get('registry:attendance'))||[];
+export async function writeRegistry(update){
+ const db=await openVault();
+ try{return await new Promise((resolve,reject)=>{
+  const t=db.transaction(STORE,'readwrite'),s=t.objectStore(STORE),r=s.get('registry:attendance');let result,cause;
+  r.onsuccess=()=>{try{result=update(r.result||[]);s.put(result.records,'registry:attendance');}catch(err){cause=err;t.abort();}};
+  t.oncomplete=()=>resolve(result);
+  t.onerror=()=>reject(cause||t.error);
+  t.onabort=()=>reject(cause||t.error||new Error('No se pudo guardar el registro local.'));
+ });}finally{db.close();}
+}
+
