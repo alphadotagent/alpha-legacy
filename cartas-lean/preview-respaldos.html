@@ -9,7 +9,10 @@
 <section><h2>1. Solicitud</h2><label>Clave de solicitante <input id="rq" type="password" autocomplete="off" maxlength="128"></label>
 <button data-action="solicitar" type="button">Registrar solicitud</button></section>
 <section><h2>2. Revisión privada</h2><label>Clave de revisión <input id="rv" type="password" autocomplete="off" maxlength="128"></label>
-<button data-action="validar" type="button">Validar aporte</button><button data-action="historial" type="button">Ver historial</button></section>
+<button data-action="validar" type="button">Validar aporte</button><button data-action="historial" type="button">Ver historial</button>
+<button id="watch" type="button" aria-pressed="false">Seguir cambios</button>
+<p id="watch-state">Actualización automática apagada.</p>
+<pre id="watch-history" aria-live="polite" hidden></pre></section>
 <pre id="result" role="status" aria-live="polite">Usa el mismo ID en ambos pasos.</pre></main>
 <script>
 const id = document.querySelector('#id'), result = document.querySelector('#result');
@@ -40,4 +43,81 @@ for (const button of document.querySelectorAll('[data-action]')) {
   });
 }
 id.value = crypto.randomUUID();
+
+const watch = document.querySelector('#watch'), note = document.querySelector('#watch-state');
+const reviewKey = document.querySelector('#rv'), history = document.querySelector('#watch-history');
+let watchRun = null;
+function stopWatch(message = 'Actualización automática apagada.') {
+  if (watchRun) { clearTimeout(watchRun.timer); watchRun.controller?.abort(); }
+  watchRun = null;
+  watch.setAttribute('aria-pressed', 'false');
+  watch.textContent = 'Seguir cambios';
+  note.textContent = message;
+  history.hidden = true;
+  history.textContent = '';
+}
+async function refreshWatch(run) {
+  if (document.hidden || watchRun !== run || run.controller) return;
+  clearTimeout(run.timer);
+  if (Date.now() >= run.until) { stopWatch('Seguimiento pausado después de 10 minutos.'); return; }
+  const controller = new AbortController();
+  run.controller = controller;
+  let delay = 5000;
+  try {
+    const response = await fetch('/api/demo-respaldos', {
+      method: 'POST', redirect: 'error', cache: 'no-store', signal: controller.signal,
+      headers: {'Content-Type':'application/json','Authorization':'Bearer ' + run.key},
+      body: JSON.stringify({action:'historial', id:run.id}),
+    });
+    const data = await response.json();
+    if (watchRun !== run) return;
+    if (response.status === 401 || response.status === 400) {
+      stopWatch(data.error || 'Revisa el ID y la clave de revisión.');
+      return;
+    }
+    let content;
+    if (response.status === 404) content = 'Aún no hay una solicitud para este ID.';
+    else if (response.ok && Array.isArray(data.movimientos)) {
+      content = 'Estado: ' + data.estado + '\n\n' + data.movimientos.map(m =>
+        (m.tipo === 'solicitud' ? 'Solicitud' : 'Validación') + ' · ' + m.actor + '\n' + m.fecha
+        + (m.rol ? '\n' + m.rol + ' · ' + m.evidencia : '')).join('\n\n');
+    } else throw new Error('No confirmado');
+    if (content !== history.textContent) history.textContent = content;
+    history.hidden = false;
+    note.textContent = 'Actualización automática activa · cada 5 segundos.';
+  } catch {
+    if (watchRun === run && !controller.signal.aborted) {
+      delay = 15000;
+      note.textContent = 'No pude comprobar los cambios. Reintento en 15 segundos.';
+    }
+  } finally {
+    run.controller = null;
+    if (watchRun === run && !document.hidden) run.timer = setTimeout(() => refreshWatch(run), delay);
+  }
+}
+watch.addEventListener('click', () => {
+  if (watchRun) { stopWatch(); return; }
+  if (!reviewKey.value || !id.value.trim()) {
+    note.textContent = 'Ingresa el ID y la clave de revisión para seguir cambios.';
+    return;
+  }
+  watchRun = {id:id.value.trim(), key:reviewKey.value, until:Date.now()+600000, timer:null, controller:null};
+  watch.setAttribute('aria-pressed', 'true');
+  watch.textContent = 'Detener seguimiento';
+  note.textContent = 'Consultando el historial privado…';
+  void refreshWatch(watchRun);
+});
+for (const field of [id, reviewKey]) field.addEventListener('input', () => {
+  if (watchRun) stopWatch('Seguimiento detenido porque cambió el ID o la clave.');
+});
+document.querySelector('#new').addEventListener('click', () => {
+  if (watchRun) stopWatch('Seguimiento detenido porque cambió el ID.');
+});
+document.addEventListener('visibilitychange', () => {
+  if (!watchRun) return;
+  if (document.hidden) clearTimeout(watchRun.timer);
+  else void refreshWatch(watchRun);
+});
+window.addEventListener('pagehide', () => stopWatch());
+
 </script></html>
