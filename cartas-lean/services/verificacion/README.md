@@ -7,6 +7,9 @@ Primer caso: comprobar si un diploma de Alpha Docere está vigente o retirado, u
 ## Probar
 `node --test handler.test.mjs` y `ALPHA_API_DEMO=1 node server.mjs` (Node 20+). Luego `GET /v1/demo/verificaciones/DEMO-AL-0001`. El ejemplo no tiene validez. Para lecturas reales, configurar `FIREBASE_PROJECT_ID` en un entorno autorizado y publicar solo las reglas de consulta por serie exacta del proyecto de pruebas. Servidor local por defecto: no publica en internet. Antes de desplegar debe aprobarse el endpoint, la política de cuotas, registro de errores sin datos personales y límite de peticiones.
 
+## Prueba conectada a Firebase (sin datos reales)
+`ALPHA_API_DEMO=1 FIREBASE_DEMO_PROJECT_ID=alpha-legacy-pruebas node server.mjs`. Consultar `GET /v1/demo/verificaciones/DEMO-AL-0001`. La respuesta identifica el origen, distingue vigente/retirada en la muestra y siempre incluye `validezOficial:false`. Si Firestore no responde, da 503; no reemplaza el resultado con una muestra local de manera silenciosa. No habilita lecturas de registros reales: las reglas del proyecto de pruebas solo permiten consultar el documento ficticio por su ID exacto con un conjunto cerrado de campos y valores. No permiten listados ni escrituras de clientes. No hay despliegue público de la API ni alta de usuarios en esta etapa.
+
 ## Evolución
 La interfaz administrativa y las escrituras OAuth/roles son otra superficie. Un futuro MCP puede exponer solamente una herramienta de lectura `consultar_validacion(serie)` que llame a esta API, sin acceder directamente a Firestore ni ofrecer emisión, búsqueda masiva o retirada. El modelo informa el estado, no certifica por su cuenta. MCP y Stellar no se despliegan en esta fase.
 

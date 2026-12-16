@@ -1,6 +1,6 @@
 import http from 'node:http';
-import {makeFirestoreReader,verifyHandler} from './handler.mjs';
-const handle=verifyHandler({readRecord:makeFirestoreReader(process.env.FIREBASE_PROJECT_ID),demo:process.env.ALPHA_API_DEMO==='1'});
+import {makeFirestoreReader,makeFirestoreDemoReader,verifyHandler} from './handler.mjs';
+const handle=verifyHandler({readRecord:makeFirestoreReader(process.env.FIREBASE_PROJECT_ID),demo:process.env.ALPHA_API_DEMO==='1',readDemoRecord:makeFirestoreDemoReader(process.env.FIREBASE_DEMO_PROJECT_ID)});
 const port=Number(process.env.PORT||8787);
 http.createServer(async(req,res)=>{
  try{
