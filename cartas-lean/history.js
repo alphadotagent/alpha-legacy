@@ -28,6 +28,6 @@ export function setupHistory(data,{byId}){
   }catch{if(attempt===search)notice.textContent='No se pudo leer el historial en este navegador.';}
  }
  $('historial-form').addEventListener('submit',async e=>{e.preventDefault();const input=$('historial-mail'),email=input.value;input.value='';try{const ref=await emailFingerprint(email);if(!ref){notice.textContent='Escribe un correo válido.';return;}await showHistory(ref);}catch{notice.textContent='No se pudo hacer la búsqueda privada en este navegador.';}});
- return (ref,current)=>{showHistory(ref,current);$('historial').scrollIntoView();};
+ return (ref,current)=>{showHistory(ref,current);window.location.hash='historial';$('historial').hidden=false;$('historial').scrollIntoView();};
 }
 

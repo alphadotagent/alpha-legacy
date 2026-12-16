@@ -13,7 +13,7 @@ export function setupSerial(data,{byId,createLink,externalRefs,lookupLocal}){
  const $=byId,form=$('validar-form'),input=$('serie'),output=$('resultado');
  function show({focus=false}={}){
   const serial=normalizeSerial(input.value),local=serial.startsWith("LOCAL-")&&lookupLocal?.(serial);
-  const result=local?{kind:"local",serial,title:local.status==="confirmed"?"Asistencia validada en este navegador":"Validación local retirada",body:local.name+" · "+local.eventName+". No es un registro oficial compartido."}:serial.startsWith("LOCAL-")?{kind:"missing",serial,title:"Serie local no encontrada aquí",body:"La serie podría estar guardada en otro navegador. No significa que sea inválida."}:serialResult(input.value,data.demo);if(result.kind!=='input')input.value=result.serial;
+  const result=local?{kind:"local",serial,title:local.status==="confirmed"?"Validado por Alpha Docere · Nivel 2.0":"Validación retirada por Alpha Docere",body:local.name+" · "+local.eventName+" · Asistencia. Disponible para consulta en este navegador."}:serial.startsWith("LOCAL-")?{kind:"missing",serial,title:"Serie local no encontrada aquí",body:"La serie podría estar guardada en otro navegador. No significa que sea inválida."}:serialResult(input.value,data.demo);if(result.kind!=='input')input.value=result.serial;
   output.hidden=false;output.dataset.state=result.kind;output.replaceChildren();
   const node=(t,s)=>{const x=document.createElement(t);x.textContent=s;return x;};
   output.append(node('h3',result.title));
@@ -30,7 +30,8 @@ export function setupSerial(data,{byId,createLink,externalRefs,lookupLocal}){
  form.addEventListener('submit',e=>{e.preventDefault();show({focus:true});});
  $('serie-demo').addEventListener('click',()=>{input.value=data.demo.serial;show({focus:true});});
  input.addEventListener('input',()=>{output.hidden=true;input.setAttribute('aria-invalid','false');});
- const incoming=new URLSearchParams(window.location.search).get('serie');if(incoming!==null){input.value=incoming.slice(0,65);show();}
+ const fromHash=new URLSearchParams(window.location.hash.slice(1)).get('serie');
+ const incoming=fromHash??new URLSearchParams(window.location.search).get('serie');if(incoming!==null){input.value=incoming.slice(0,65);show();}
  return {show};
 }
 

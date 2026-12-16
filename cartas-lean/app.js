@@ -25,14 +25,14 @@ export function proofUrl(raw){try{const u=new URL(raw);return u.protocol==='http
 const urls={firma:null,timbre:null};
 const marks={firma:null,timbre:null};
 const epochs={firma:0,timbre:0};
-function selectEvent(id,type){if(!replaceAllowed())return;$('evento-carta').value=id;if(type)$('tipo-carta').value=type;generate();$('editor').scrollIntoView();$('texto').focus({preventScroll:true});}
+function selectEvent(id,type){if(!replaceAllowed())return;$('evento-carta').value=id;if(type)$('tipo-carta').value=type;generate();window.location.hash='editor';$('editor').hidden=false;$('editor').scrollIntoView();$('texto').focus({preventScroll:true});}
 function replaceAllowed(){return $('texto').value===lastDraft||window.confirm('¿Reemplazar el texto que editaste?');}
 function generate(){const e=data.events.find(x=>x.id===$('evento-carta').value);if(!e)return;const type=$('tipo-carta').value;recEditor.toggle(type==='recomendacion');if(type==='recomendacion'){const built=recEditor.compose();if(!built.ok){$('aviso').textContent='Falta completar: '+built.missing.join(', ')+'.';return;}currentTitle=types[type];currentSignoff=built.signoff;currentSerial=null;$('texto').value=lastDraft=built.text;$('aviso').textContent='Borrador listo para editar; no emitido.';return;}currentTitle=types[type];currentSignoff=null;currentSerial=null;$('texto').value=lastDraft=makeDraft(e,type,$('tipo-aporte').value);$('aviso').textContent='Borrador generado.';}
 function drawEvents(){const f=$('filtro-evento').value;const items=data.events.filter(e=>f==='all'||e.status===f);$('n-eventos').textContent=items.length+' eventos';$('eventos-lista').replaceChildren();for(const e of items){const x=element('article');x.className='card';x.id='evt-'+e.id;const state=element('div',e.status+' · '+(e.date||e.month));state.className='badge';const d=element('details');d.append(element('summary','Leer su historia'),element('h3',e.hook),element('p',e.story));if(e.next)d.append(element('p','Por confirmar: '+e.next));if(e.url)d.append(link('Ver fuente',e.url));for(const p of data.persons.filter(k=>k.records.some(r=>r.event===e.id)))d.append(element('br'),link('Ver perfil: '+p.name,'#perfil-'+p.id));x.append(state,element('h3',e.title),d,button('Preparar carta',()=>selectEvent(e.id)));$('eventos-lista').append(x);}}
 function drawProfiles(){for(const p of data.persons){const x=element('article');x.className='card';x.id='perfil-'+p.id;x.append(element('h3',p.name),element('p',p.role),element('p',p.story));const ul=element('ul');for(const r of p.records){const li=element('li');const e=data.events.find(x=>x.id===r.event);const a=link(e.title,'#evt-'+e.id);a.addEventListener('click',()=>{$('filtro-evento').value='all';drawEvents();const z=$('evt-'+e.id);z.querySelector('details').open=true;});li.append(a,document.createTextNode(': '+r.role+' — '+r.status+'. '));if(r.source)li.append(link('Fuente',r.source));ul.append(li);}if(p.trajectory)x.append(element('p',p.trajectory));if(p.opportunities?.length){const list=element('ul');for(const o of p.opportunities)list.append(element('li',o.title+' · '+o.host+' · '+o.status));x.append(element('h4','Postulaciones y destino de carta'),list);}if(p.recognitions?.length){const awards=element('ul');for(const item of p.recognitions)awards.append(element('li',item.title+' · '+item.issuer+' · '+item.status));x.append(element('h4','Reconocimientos externos y convocatorias'),awards);}x.append(profileKit(p));if(p.letterSource){x.append(link(p.letterLabel,p.letterSource),element('p','El original está en Drive. Este editor genera una versión breve para adaptar.'));}x.append(ul);$('perfiles').append(x);}}
 function setImage(key,src){if(urls[key])URL.revokeObjectURL(urls[key]);urls[key]=src;for(const id of ['vista-'+key,'papel-'+key]){const img=$(id);if(src)img.src=src;else img.removeAttribute('src');img.hidden=!src;}}
 function readImage(key){const input=$(key),f=input.files[0];if(!f)return;if(!['image/png','image/jpeg'].includes(f.type)||f.size>settings.maxImageBytes){$('aviso').textContent='Usa PNG o JPG de hasta 5 MB.';input.value='';return;}const loading=++epochs[key];const src=URL.createObjectURL(f);const img=new Image();img.onload=()=>{if(loading!==epochs[key]){URL.revokeObjectURL(src);return;}marks[key]=f;setImage(key,src);$('aviso').textContent='Imagen añadida localmente.';};img.onerror=()=>{URL.revokeObjectURL(src);input.value='';$('aviso').textContent='No se pudo leer la imagen.';};img.src=src;}
-async function start(){const r=await fetch(settings.dataUrl,{cache:'no-cache'});if(!r.ok)throw new Error('data');data=await r.json();$('brand').textContent='Alpha Legacy · '+settings.organization+' · '+settings.modeLabel;$('footer').textContent=settings.organization+' · Validador previsto: '+settings.validator+' · sin emisión oficial';for(const e of data.events){const o=element('option',e.title);o.value=e.id;$('evento-carta').append(o);}recEditor=setupRecommendation(data,settings,$);drawEvents();drawProfiles();generate();$('tipo-carta').addEventListener('change',()=>recEditor.toggle($('tipo-carta').value==='recomendacion'));$('filtro-evento').addEventListener('change',drawEvents);$('generar').addEventListener('click',()=>{if(replaceAllowed())generate();});for(const key of Object.keys(urls))$(key).addEventListener('change',()=>readImage(key));$('limpiar').addEventListener('click',()=>{for(const key of Object.keys(urls)){epochs[key]++;$(key).value='';marks[key]=null;setImage(key,null);}$('aviso').textContent='Imágenes retiradas.';});$('copiar-actual').addEventListener('click',async()=>{const body=$('texto').value.trim();if(!body){$('aviso').textContent='No hay texto para copiar.';return;}const signoff=currentSignoff===null?settings.signer:currentSignoff;try{await navigator.clipboard.writeText([body,signoff].filter(Boolean).join('\n\n'));$('aviso').textContent='Borrador copiado con sus datos de firma, sin imágenes.';}catch{$('texto').focus();$('texto').select();$('aviso').textContent='Texto seleccionado. Usa tu comando de copiar.';}});$('imprimir').addEventListener('click',()=>{if(!$('texto').value.trim()){$('aviso').textContent='Genera o escribe el documento antes de imprimir.';return;}$('paper').classList.toggle('diploma',currentTitle===types.diploma);$('papel-brand').textContent=settings.organization+' · Alpha Legacy';$('papel-serie').textContent=currentSerial?'Serie local: '+currentSerial+' · consultable solo en este navegador · sin validez oficial':'Borrador · sin serie oficial';$('papel-titulo').textContent=currentTitle;$('papel-texto').textContent=$('texto').value;$('papel-firmante').textContent=currentSignoff===null?settings.signer:currentSignoff;window.print();});try{await loadRegistry(data);}catch{$('validados-aviso').textContent='No se pudo abrir el registro local en este navegador.';} const serialUI=setupSerial(data,{byId:$,createLink:link,externalRefs,lookupLocal:s=>registryCache.find(x=>x.serial===s)});showRegistry(data,serialUI);$('vincular-form').addEventListener('submit',e=>{e.preventDefault();const record=lookupDemo($('ref-serie').value,data.demo),url=proofUrl($('ref-enlace').value);if(!record||!url){$('ref-estado').textContent='Usa la serie de ejemplo y un enlace HTTPS sin credenciales.';return;}externalRefs.set(record.serial,url);$('ref-estado').textContent='Asociado solo en esta sesión. El comprobante no se ha verificado.';$('serie').value=record.serial;serialUI.show({focus:true});});$('ref-serie').value=data.demo.serial; wireVault();const openHistory=setupHistory(data,{byId:$});setupRoster(data,{byId:$,openImportedDraft,openHistory,onReview:async (person,event,mode)=>{const r=await updateRegistry(person,event,mode);showRegistry(data,serialUI);return r;}});}
+async function start(){const r=await fetch(settings.dataUrl,{cache:'no-cache'});if(!r.ok)throw new Error('data');data=await r.json();$('brand').textContent='Alpha Legacy · '+settings.organization+' · '+settings.modeLabel;$('footer').textContent=settings.organization+' · Validador previsto: '+settings.validator+' · sin emisión oficial';for(const e of data.events){const o=element('option',e.title);o.value=e.id;$('evento-carta').append(o);}recEditor=setupRecommendation(data,settings,$);drawEvents();drawProfiles();generate();$('tipo-carta').addEventListener('change',()=>recEditor.toggle($('tipo-carta').value==='recomendacion'));$('filtro-evento').addEventListener('change',drawEvents);$('generar').addEventListener('click',()=>{if(replaceAllowed())generate();});for(const key of Object.keys(urls))$(key).addEventListener('change',()=>readImage(key));$('limpiar').addEventListener('click',()=>{for(const key of Object.keys(urls)){epochs[key]++;$(key).value='';marks[key]=null;setImage(key,null);}$('aviso').textContent='Imágenes retiradas.';});$('copiar-actual').addEventListener('click',async()=>{const body=$('texto').value.trim();if(!body){$('aviso').textContent='No hay texto para copiar.';return;}const signoff=currentSignoff===null?settings.signer:currentSignoff;try{await navigator.clipboard.writeText([body,signoff].filter(Boolean).join('\n\n'));$('aviso').textContent='Borrador copiado con sus datos de firma, sin imágenes.';}catch{$('texto').focus();$('texto').select();$('aviso').textContent='Texto seleccionado. Usa tu comando de copiar.';}});$('imprimir').addEventListener('click',()=>{if(!$('texto').value.trim()){$('aviso').textContent='Genera o escribe el documento antes de imprimir.';return;}$('paper').classList.toggle('diploma',currentTitle===types.diploma);$('papel-brand').textContent=settings.organization+' · Alpha Legacy';$('papel-serie').textContent=currentSerial?'Validado por Alpha Docere · Nivel 2.0. Serie: '+currentSerial+' · consulta disponible en este navegador.':'Borrador · sin serie emitida';$('papel-titulo').textContent=currentTitle;$('papel-texto').textContent=$('texto').value;$('papel-firmante').textContent=currentSignoff===null?settings.signer:currentSignoff;window.print();});try{await loadRegistry(data);}catch{$('validados-aviso').textContent='No se pudo abrir el registro local en este navegador.';} const serialUI=setupSerial(data,{byId:$,createLink:link,externalRefs,lookupLocal:s=>registryCache.find(x=>x.serial===s)});setupAdminViews(data);showRegistry(data,serialUI);$('vincular-form').addEventListener('submit',e=>{e.preventDefault();const record=lookupDemo($('ref-serie').value,data.demo),url=proofUrl($('ref-enlace').value);if(!record||!url){$('ref-estado').textContent='Usa la serie de ejemplo y un enlace HTTPS sin credenciales.';return;}externalRefs.set(record.serial,url);$('ref-estado').textContent='Asociado solo en esta sesión. El comprobante no se ha verificado.';$('serie').value=record.serial;serialUI.show();});$('ref-serie').value=data.demo.serial; wireVault();const openHistory=setupHistory(data,{byId:$});setupRoster(data,{byId:$,openImportedDraft,openHistory,onReview:async (person,event,mode)=>{const r=await updateRegistry(person,event,mode);showRegistry(data,serialUI);return r;}});}
 if(typeof document!=='undefined')start().catch(()=>{$('app-error').textContent='No se pudo abrir la base de muestra. Recarga e inténtalo de nuevo.';});
 
 
@@ -46,7 +46,7 @@ function openProfileDocument(p,type){
  recEditor.toggle(type==='recomendacion');
  if(type==='diploma'){currentTitle=types[type];currentSignoff=null;$('texto').value=lastDraft=buildDiploma(p,event,record,event.date||'[fecha confirmada]');}else{recEditor.select(p);const built=recEditor.compose();if(built.ok){currentTitle=types[type];currentSignoff=built.signoff;$('texto').value=lastDraft=built.text;}else{currentTitle=types[type];currentSignoff=null;$('texto').value=lastDraft='';}}
  $('aviso').textContent='Borrador para revisión. No emitido.';
- $('editor').scrollIntoView();$('texto').focus({preventScroll:true});
+ window.location.hash='editor';$('editor').hidden=false;$('editor').scrollIntoView();$('texto').focus({preventScroll:true});
 }
 function profileKit(p){
  const kit=element('div');kit.className='grid-kit';
@@ -81,7 +81,7 @@ function openImportedDraft(person,event,type,explicitSerial=null){
  const personModel={name:person.name};
  $('texto').value=lastDraft=buildDiploma(personModel,event,{role,status:'Check-in revisado en la lista local'+(withSupport?' y rol respaldado':'')},event.date||person.at.slice(0,10));
  $('aviso').textContent='Diploma de muestra de '+person.name+'. El CSV no genera una credencial oficial.';
- $('editor').scrollIntoView();$('texto').focus({preventScroll:true});
+ window.location.hash='editor';$('editor').hidden=false;$('editor').scrollIntoView();$('texto').focus({preventScroll:true});
 }
 let registryCache=[];
 function rosterInput(person,event,mode='confirm'){return {subjectId:importedSubject(person),eventId:event.id,eventName:event.title,date:event.date,name:person.name,role:person.roleVerified&&person.evidence?person.role:'Asistente',mode,source:'Revisión de asistencia importada'};}
@@ -95,18 +95,46 @@ async function loadRegistry(data){
  for(const roster of old){const event=data.events.find(e=>e.id===roster.eventId);if(event)for(const p of roster.candidates)if(p.approved)seeds.push(rosterInput(p,event,'seed'));}
  if(seeds.length){const r=await writeRegistry(rows=>({records:seeds.reduce((acc,next)=>transition(acc,next).records,rows)}));registryCache=r.records;}else registryCache=await readRegistry();
 }
-function showRegistry(data,serialUI){
- const root=$('validados-lista');root.replaceChildren();
- if(!registryCache.length){root.append(element('p','Todavía no hay asistencias con serie local en este navegador.'));return;}
- const rows=element('div');rows.className='grid';let all=0;
- for(const r of registryCache.slice().reverse()){
-  const x=element('article');x.className='card';const e=data.events.find(e=>e.id===r.eventId);
-  x.append(element('h3',r.name),element('p',r.eventName+' · '+(r.status==='confirmed'?'Asistencia validada':'Validación retirada')),element('p',r.serial));
-  const bar=element('div');bar.className='row';
-  bar.append(button('Consultar serie',()=>{$('serie').value=r.serial;$('validar').scrollIntoView();serialUI.show({focus:true});}));
-  if(r.status==='confirmed'&&e){all++;bar.append(button('Preparar diploma',()=>openImportedDraft({name:r.name,approved:true,role:r.role,roleVerified:r.role!=='Asistente',evidence:r.source,at:''},e,'diploma',r.serial)));}
-  x.append(bar);rows.append(x);
+let visibleLimit=15,activeSerialUI;
+function setupAdminViews(data){
+ const select=$('filtro-reg-evento');
+ for(const e of data.events.filter(e=>e.status==='Antecedente'||e.status==='Muestra'||registryCache.some(r=>r.eventId===e.id))){const o=element('option',e.title);o.value=e.id;select.append(o);}
+ function refresh(){visibleLimit=15;showRegistry(data,activeSerialUI);}
+ select.addEventListener('change',refresh);$('filtro-reg-persona').addEventListener('input',refresh);
+ const sections=['validados','eventos','personas','importar','historial','editor'];
+ function route(){
+  const hash=window.location.hash.slice(1).split('?')[0];
+  if(hash==='validar'){const q=new URLSearchParams(window.location.search).get('serie');const url=new URL('./revisar.html',window.location.href);if(q)url.hash='serie='+encodeURIComponent(q);window.location.replace(url.href);return;}
+  const id=sections.includes(hash)?hash:hash.startsWith('evt-')?'eventos':hash.startsWith('perfil-')?'personas':'validados';
+  for(const s of sections)$(s).hidden=s!==id;
+  for(const l of document.querySelectorAll('nav a[href^="#"]')){if(l.getAttribute('href')==='#'+id)l.setAttribute('aria-current','page');else l.removeAttribute('aria-current');}
+  const target=$(hash);if(target&&hash)requestAnimationFrame(()=>target.scrollIntoView({block:'start'}));
  }
- root.append(element('p',all+' asistencias validadas en este navegador.'),rows);
+ window.addEventListener('hashchange',route);route();
+ // The editor is also opened from buttons; keep the route consistent with the visible task.
+ document.addEventListener('focusin',e=>{if(e.target.id==='texto'&&$('editor').hidden)window.location.hash='editor';});
+}
+function showRegistry(data,serialUI){
+ activeSerialUI=serialUI||activeSerialUI;
+ const root=$('validados-lista');root.replaceChildren();const event=$('filtro-reg-evento').value;
+ const normalize=s=>s.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase().trim();
+ const q=normalize($('filtro-reg-persona').value);
+ const selected=registryCache.filter(r=>(!event||r.eventId===event)&&(!q||normalize(r.name+' '+r.serial).includes(q))).sort((a,b)=>(b.updatedAt||'').localeCompare(a.updatedAt||''));
+ const count=selected.filter(r=>r.status==='confirmed').length;
+ $('validados-conteo').textContent=count+' '+(count===1?'asistencia validada':'asistencias validadas')+(selected.length>count?' · '+(selected.length-count)+' retiradas':'');
+ if(!selected.length){root.append(element('p',event||q?'No hay coincidencias con esos filtros.':'Todavía no hay validaciones en este navegador.'));return;}
+ const rows=element('ul');rows.className='registry-list';
+ for(const r of selected.slice(0,visibleLimit)){
+  const li=element('li'),x=element('article'),summary=element('div');x.className='card';const e=data.events.find(e=>e.id===r.eventId);
+  const badge=element('p',r.status==='confirmed'?'Validado por Alpha Docere · Nivel 2.0':'Validación retirada por Alpha Docere');badge.className='m-badge'+(r.status==='confirmed'?'':' retired');
+  const code=element('p',r.serial);code.className='reg-code';
+  let date='';if(r.updatedAt&&!Number.isNaN(new Date(r.updatedAt).getTime()))date=' · Revisado: '+new Intl.DateTimeFormat('es-CL',{dateStyle:'medium',timeZone:'America/Santiago'}).format(new Date(r.updatedAt));
+  summary.append(element('h3',r.name),element('p',r.eventName+date),badge,code);
+  const bar=element('div');bar.className='row';bar.append(link('Consultar serie','./revisar.html#serie='+encodeURIComponent(r.serial)));
+  if(r.status==='confirmed'&&e)bar.append(button('Preparar diploma',()=>{window.location.hash='editor';$('editor').hidden=false;openImportedDraft({name:r.name,approved:true,role:r.role,roleVerified:r.role!=='Asistente',evidence:r.source,at:''},e,'diploma',r.serial);}));
+  x.append(summary,bar);li.append(x);rows.append(li);
+ }
+ root.append(rows);
+ if(selected.length>visibleLimit)root.append(button('Mostrar más validaciones',()=>{visibleLimit+=15;showRegistry(data,activeSerialUI);}));
 }
 
