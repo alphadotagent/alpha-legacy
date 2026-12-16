@@ -1,0 +1,43 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alpha Legacy · Prueba de respaldos</title>
+<style>
+*{box-sizing:border-box}body{background:#101823;color:#f7fafc;font:1rem/1.55 system-ui;margin:0}main{max-width:38rem;margin:auto;padding:2rem 1rem}h1{line-height:1.1;margin:.7rem 0}label{display:block;margin:1rem 0}.badge{color:#a6efdc;letter-spacing:.09em;font-size:.8rem}input,button{font:inherit;padding:.65rem;border:1px solid #8193a5;border-radius:.5rem}input{color:inherit;background:#182533;width:100%;display:block;margin-top:.25rem}button{background:#a6efdc;color:#101823;font-weight:700;cursor:pointer;margin:.2rem}button:disabled{opacity:.5}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#182533;padding:1rem;border-radius:.5rem}section{border-top:1px solid #3f4f5e;margin-top:1.5rem}
+</style>
+<main><p class="badge">ALPHA DOCERE · PREVIEW · SIN VALIDEZ OFICIAL</p><h1>Prueba de respaldos</h1>
+<p>Simula una solicitud de Alma Demo, valida el aporte y consulta quién hizo cada paso. No se emite una constancia ni se ingresan datos reales.</p>
+<label>ID del ejercicio <input id="id" autocomplete="off" maxlength="36" spellcheck="false"></label><button id="new" type="button">Nuevo ID</button>
+<section><h2>1. Solicitud</h2><label>Clave de solicitante <input id="rq" type="password" autocomplete="off" maxlength="128"></label>
+<button data-action="solicitar" type="button">Registrar solicitud</button></section>
+<section><h2>2. Revisión privada</h2><label>Clave de revisión <input id="rv" type="password" autocomplete="off" maxlength="128"></label>
+<button data-action="validar" type="button">Validar aporte</button><button data-action="historial" type="button">Ver historial</button></section>
+<pre id="result" role="status" aria-live="polite">Usa el mismo ID en ambos pasos.</pre></main>
+<script>
+const id = document.querySelector('#id'), result = document.querySelector('#result');
+const controls = [...document.querySelectorAll('button')];
+document.querySelector('#new').addEventListener('click', () => {id.value = crypto.randomUUID();});
+for (const button of document.querySelectorAll('[data-action]')) {
+  button.addEventListener('click', async () => {
+    const action = button.dataset.action, key = document.querySelector(action === 'solicitar' ? '#rq' : '#rv').value;
+    if (!key || !id.value.trim()) { result.textContent = 'Ingresa el ID del ejercicio y la clave de este paso.'; return; }
+    controls.forEach(b => b.disabled = true);
+    result.textContent = 'Consultando…';
+    try {
+      const response = await fetch('/api/demo-respaldos', {
+        method: 'POST', redirect: 'error',
+        headers: {'Content-Type':'application/json','Authorization':'Bearer ' + key},
+        body: JSON.stringify({action, id: id.value.trim()}),
+      });
+      const data = await response.json();
+      result.textContent = !response.ok ? (data.error || 'No se pudo completar la operación') :
+        action === 'solicitar' ? 'Solicitud recibida. Usa el mismo ID para revisarla.' :
+        action === 'validar' ? 'Aporte validado. No se emitió una constancia.' :
+        'Estado: ' + data.estado + '\n\n' + data.movimientos.map(m =>
+          (m.tipo === 'solicitud' ? 'Solicitud' : 'Validación') + ' · ' + m.actor + '\n' + m.fecha
+          + (m.rol ? '\n' + m.rol + ' · ' + m.evidencia : '')).join('\n\n');
+    } catch {
+      result.textContent = 'No se pudo confirmar la operación. Reintenta con el mismo ID.';
+    } finally { controls.forEach(b => b.disabled = false); }
+  });
+}
+id.value = crypto.randomUUID();
+</script></html>
