@@ -1,0 +1,43 @@
+{
+  "events": [
+    {
+      "id": "DEMO-E1",
+      "title": "Semana de proyectos (muestra)",
+      "status": "Propuesta",
+      "month": "Febrero",
+      "hook": "Los anfitriones abren el programa",
+      "story": "Cada anfitrión propone una actividad y define qué necesita para confirmarla.",
+      "next": "Validar sede, fecha y responsable."
+    },
+    {
+      "id": "DEMO-E2",
+      "title": "Encuentro de proyectos (muestra)",
+      "status": "Antecedente",
+      "date": "11 dic 2026 · ficticio",
+      "hook": "Del prototipo a una explicación",
+      "story": "En este ejemplo ficticio, un equipo mostró cómo interpretaba tres lecturas de un sensor."
+    }
+  ],
+  "persons": [
+    {
+      "id": "persona-demo",
+      "name": "Alma Demo",
+      "role": "Facilitadora ficticia",
+      "story": "En el ejemplo, Alma ayudó al equipo a convertir tres mediciones en una explicación que otra persona pudiera repetir.",
+      "records": [
+        {
+          "event": "DEMO-E2",
+          "role": "Facilitación del taller",
+          "status": "Dato ficticio"
+        }
+      ],
+      "draft": "A quien corresponda:\n\nEste texto es ficticio. En el Encuentro de proyectos de muestra, Alma Demo facilitó una actividad de sensores y dejó una guía para probar sus lecturas.\n\nAtentamente,"
+    }
+  ],
+  "demo": {
+    "serial": "DEMO-AL-0001",
+    "status": "Ejemplo sin validez",
+    "issuer": "Alpha Docere",
+    "kind": "Constancia ficticia"
+  }
+}
