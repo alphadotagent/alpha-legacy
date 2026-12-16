@@ -55,3 +55,19 @@ flowchart LR
 - El Preview no publica el padrón, no toca la web original, no abre las reglas de Firestore y no emite certificados. La consulta pública de constancias y esta interfaz privada son superficies distintas.
 
 Ver también: [guía de despliegue](preview-respaldos.md).
+
+## Alternativa publicada: sitio privado con Firestore
+
+El 16 de diciembre, después del bloqueo de Vercel, se publicó una variante para el propietario en ChatGPT Sites. Usa una identidad técnica de Firebase Auth guardada en el servidor y reglas limitadas a dos colecciones ficticias. No usa ASUS, Vercel, datos reales ni contraseñas de Gmail para entrar al portal.
+
+```mermaid
+flowchart LR
+  U["Propietario, acceso con ChatGPT"] --> S["Sitio privado"]
+  S --> A["API de demo; actores ficticios"]
+  A --> T["Identidad técnica de Firebase Auth"]
+  T --> F[("Firestore: solicitudes y validaciones demo")]
+  F --> A
+  A --> H["Historial privado, actualización cada 5 segundos"]
+```
+
+Verificación en el sitio publicado: sin acceso recibió 401; con acceso de servicio autorizado se registró una solicitud, se leyó pendiente, se validó y se leyó el historial con ambos movimientos. El reintento de validación no creó un duplicado. El flujo de Vercel/OIDC mostrado antes sigue pendiente y no es el desplegado.
